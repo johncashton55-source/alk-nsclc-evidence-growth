@@ -6,6 +6,8 @@ app and dropped it into the project folder. It refreshes:
     data/clinical_trials.json, data/preclinical_studies.json   (canonical seeds)
     docs/data/*.json                                           (what the app loads)
 
+Queue items without a citation are first looked up in PubMed or ClinicalTrials.gov
+and completed in the workbook (scripts/queue_citations.py),
 so the next time the app is opened it starts from everything accumulated so far,
 instead of from the original automated seed.
 
@@ -21,6 +23,8 @@ import os
 import sys
 
 from openpyxl import load_workbook
+
+from queue_citations import fill_workbook
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WB = os.path.join(ROOT, "ALK_Evidence_Database.xlsx")
@@ -73,6 +77,10 @@ def write(path, rows):
 def main():
     if not os.path.exists(WB):
         sys.exit("ALK_Evidence_Database.xlsx not found in %s" % ROOT)
+    try:
+        fill_workbook(WB)       # complete citations for any queue item that lacks one
+    except PermissionError:
+        print("  Extraction_Queue     citations not saved: close the workbook in Excel and run again")
     wb = load_workbook(WB, data_only=True)
     for sheet, canon, served in SHEETS:
         if sheet not in wb.sheetnames:

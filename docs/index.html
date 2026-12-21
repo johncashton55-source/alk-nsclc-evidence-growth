@@ -71,6 +71,14 @@ mark{background:#ffe9a8}
 .toast.on{opacity:1}
 a{color:var(--accent2)}
 .links a{margin-right:9px;font-size:11.5px;white-space:nowrap}
+.links .who{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+.task{color:var(--muted);font-size:11.5px;margin-bottom:4px}
+.cite{min-width:300px;margin-bottom:8px;overflow-wrap:anywhere}
+.cite:last-child{margin-bottom:0}
+.cite .ref{font-size:11.5px;margin:2px 0 3px}
+.cite button{font:inherit;font-size:11px;padding:1px 8px;border:1px solid var(--line);border-radius:4px;
+  background:#fff;color:var(--accent2);cursor:pointer}
+.cite button:hover,.cite button:focus-visible{border-color:var(--accent2)}
 .kv{font-size:12px;color:var(--muted)}
 .counts span{display:inline-block;margin-right:14px}
 .quote{font-size:11.5px;color:#444;max-width:420px}
@@ -330,6 +338,39 @@ function links(s){
     const lbl=u.includes('pubmed')?'PubMed':u.includes('clinicaltrials')?'CT.gov':'Link';
     return `<a href="${esc(u)}" target="_blank" rel="noopener">${lbl}</a>`;}).join('');
 }
+// Papers behind a queue item: one per line of Citation, titles in the same order.
+function papers(r){
+  if(!r['Full Title'])return [];
+  const t=String(r['Full Title']).split(' | ');
+  return String(r.Citation||'').split('\n').filter(Boolean).map((c,i)=>{
+    const title=t[i]||'', id=re=>(c.match(re)||[])[1]||'';
+    return {title, cite:c, ref:title?c.replace('. '+title+'.',''):c,
+      who:c.split(' (')[0].replace(' [sponsor]','')+' '+id(/\((\d{4})\)/),
+      pmid:id(/PMID: (\d+)/), doi:id(/DOI: (\S+?)\.(?=\s|$)/), ncts:c.match(/NCT\d{8}(?=[.,])/g)||[]};});
+}
+function itemCell(r){
+  const ps=papers(r);
+  if(!ps.length)return `<strong>${esc(r.Item)}</strong>`+(r.Citation?`<div class="task">${esc(r.Citation)}</div>`:'');
+  const label=String(r.Item).includes(ps[0].title)?'':`<div class="task">${esc(r.Item)}</div>`;
+  return label+ps.map((p,i)=>`<div class="cite"><strong>${esc(p.title)}</strong>
+    <div class="ref">${esc(p.ref)}</div>
+    <button type="button" class="cp" data-rank="${esc(r.Rank)}" data-i="${i}" aria-label="Copy citation: ${esc(p.who)}">Copy citation</button></div>`).join('');
+}
+function itemLinks(r){
+  const ps=papers(r);
+  if(!ps.length)return links(r.Links)+(r.Citation?'':scholar(r.Item));
+  const a=(u,l)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`;
+  const other=String(r.Links||'').split(/\s+/).filter(u=>u.startsWith('http')&&!/pubmed\.ncbi|doi\.org|clinicaltrials\.gov/.test(u));
+  return ps.map(p=>(ps.length>1?`<span class="who">${esc(p.who)}</span>`:'')+
+    (p.pmid?a('https://pubmed.ncbi.nlm.nih.gov/'+p.pmid+'/','PubMed'):'')+
+    (p.doi?a('https://doi.org/'+p.doi,'DOI'):'')+
+    p.ncts.map(n=>a('https://clinicaltrials.gov/study/'+n,'CT.gov')).join('')+scholar(p.title)).join('')+
+    (other.length?'<br>'+links(other.join(' ')):'');
+}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);toast('Citation copied');}
+  catch(e){window.prompt('Copy this citation (Ctrl+C):',t);}
+}
 function scholar(t){
   return `<a href="https://scholar.google.com/scholar?q=${encodeURIComponent(t)}" target="_blank" rel="noopener">Scholar</a>`;
 }
@@ -348,13 +389,14 @@ function renderQueue(){
     const cur=DB.queueStatus[r.Rank]||r.Status||'Not started';
     return `<tr class="prio${r.Priority}">
       <td>${esc(r.Rank)}</td><td>${esc(r.Priority)}</td><td>${esc(r.Type)}</td>
-      <td><strong>${esc(r.Item)}</strong></td>
+      <td>${itemCell(r)}</td>
       <td class="quote">${esc(r['Why It Matters'])}</td>
       <td class="quote">${esc(r['Exact Fields Missing'])}</td>
-      <td class="links">${links(r.Links)}${scholar(r.Item)}</td>
+      <td class="links">${itemLinks(r)}</td>
       <td><select data-rank="${esc(r.Rank)}" class="qSt">
         ${['Not started','In progress','Done','Unobtainable'].map(o=>
           `<option${o===cur?' selected':''}>${o}</option>`).join('')}</select></td></tr>`;}).join('');
+  $$('.cp').forEach(b=>b.onclick=()=>copyText(papers(SEED.queue.find(r=>String(r.Rank)===b.dataset.rank))[+b.dataset.i].cite));
   $$('.qSt').forEach(s=>s.onchange=e=>{
     DB.queueStatus[e.target.dataset.rank]=e.target.value; save(); stats(); renderQueue();});
   const open=SEED.queue.filter(r=>(DB.queueStatus[r.Rank]||r.Status)!=='Done').length;
@@ -362,7 +404,7 @@ function renderQueue(){
     <span>Open: <strong>${open}</strong></span>
     <span>Priority 1 open: <strong>${SEED.queue.filter(r=>r.Priority==1&&(DB.queueStatus[r.Rank]||r.Status)!=='Done').length}</strong></span>`;
   const rq=$('#rowQueue');
-  if(rq.options.length<2) SEED.queue.forEach(r=>rq.add(new Option(`#${r.Rank} ${String(r.Item).slice(0,60)}`,r.Rank)));
+  if(rq.options.length<2) SEED.queue.forEach(r=>rq.add(new Option(`#${r.Rank} ${String(r.Item).slice(0,110)}`,r.Rank)));
 }
 ['qFilter','qPrio','qType','qStatus'].forEach(id=>$('#'+id).addEventListener('input',renderQueue));
 
