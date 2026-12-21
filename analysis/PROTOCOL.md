@@ -185,3 +185,12 @@ than resolved — if the three routes disagree, that is the finding.
   name G1202R. For this pair, the time from clinical report to solution changed from 3 to 2 years
   and the translational lag from 3 to 4. Both medians stay at 3.0 years; the mean lag changed
   from 2.71 to 2.86 and the lag trend from p = 0.612 to p = 0.600.
+- **21 Dec 2026** — data correction. The clinic-first dates were checked against the papers. The first
+  report of lorlatinib's central nervous system effects was re-dated from 2019 (Bauer, PMID
+  30890623) to 2017 (Shaw, PMID 29074098), which reported cognitive effects in 13 of 54 patients
+  and a dose-limiting neurocognitive toxicity. For this pair, the time from clinical report to
+  solution changed from 5 to 7 years and to clinical readout from 6 to 8. The medians stay at 3.0
+  and 6.0 years; the ranges changed from 1-5 to 1-7 and from 3-7 to 3-8. The G1202R (2012) and
+  compound-mutation (2018) dates were confirmed in full text. The L1196M (2010) and crizotinib
+  spinal fluid (2011) papers are paywalled, and their dates rest on later papers (queue item 58).
+  The translational lag and all other results are unchanged.

@@ -516,15 +516,15 @@
   {
    "capability": "ALK-over-TRK selectivity to avoid CNS toxicity",
    "led_by": "Clinic",
-   "problem_year": 2019,
-   "problem_source": "Bauer 2019 Oncologist, lorlatinib adverse events",
-   "problem_pmid": "30890623",
+   "problem_year": 2017,
+   "problem_source": "Shaw 2017 Lancet Oncol, lorlatinib phase 1 adverse events",
+   "problem_pmid": "29074098",
    "preclinical_year": 2024,
    "preclinical_source": "Lin 2024 NVL-655, >=22x ALK over TRKB (PMID 39269178)",
    "clinical_year": 2025,
    "clinical_source": "ALKOVE-1 tolerability, conference-reported (NCT05384626)",
    "lag_years": 1,
-   "response_years": 5
+   "response_years": 7
   },
   {
    "capability": "Targeted protein degradation of ALK fusions",
@@ -566,12 +566,12 @@
   "median_response_years": 3.0,
   "response_range": [
    1,
-   5
+   7
   ],
   "median_full_cycle_years": 6.0,
   "full_cycle_range": [
    3,
-   7
+   8
   ],
   "note": "clinical problem dates come from key papers, not a systematic search"
  }
