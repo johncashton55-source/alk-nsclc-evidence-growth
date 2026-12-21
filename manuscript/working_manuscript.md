@@ -156,9 +156,13 @@ The headline result is that this evidence base does **not** grow the way the sta
 
 **On rigor.** The preclinical arm reports blinding in a small minority of papers, with no improvement across nineteen years, which replicates what has been found in every preclinical field examined. In the clinical arm there is no clear trend in trial size. Many readouts nevertheless rest on modest numbers, because the biomarker-defined population is small and the effect sizes are large, and that leaves the literature vulnerable to the small-study effects examined in section 3.5.
 
+**[TO REVIEW - trial size: this paragraph was reworded on 21 December 2026, after four corrected patient counts removed the earlier trend towards smaller trials (now p = 0.154). Trial counts taken from papers are still unchecked, so this result may move again: queue item 57. Delete this note once checked.]**
+
 **On translation.** The median lag of about three years from preclinical demonstration to clinical readout is short by the standards of drug development, and the ordering is consistent: the clinic identifies the bottleneck, the bench solves it, the clinic confirms. The preclinical arm in this field is not generating hypotheses so much as answering questions the clinic has already posed. That is a different, and more productive, relationship than the one meta-research usually documents.
 
 **Limitations.** <!-- AUTO:limitations_counts -->16 of 566 value-bearing rows (3%) still carry *Needs_PDF_Verification* or *Verified_From_Review* status and are excluded from no analysis but weaken several of them, particularly the fourth-generation column, which currently has no peer-reviewed clinical efficacy publication.<!-- /AUTO:limitations_counts --> The capability pairs in section 3.7 are necessarily judgement calls about what counts as the first demonstration of a capability; they are tabulated explicitly so that readers can disagree with specific rows. Hazard ratios from trials with different comparators are not pooled, but they are plotted on one axis, which invites exactly the comparison the discussion warns against. Preclinical IC50 values are compared across papers and assay formats; within-paper fold-shifts are the more defensible quantity and are reported alongside.
+
+**[TO REVIEW - patient counts: consider adding a limitation. Some rows may list everyone enrolled rather than the patients the results describe. Registry rows have been checked; rows from papers have not, and five look affected: brigatinib phase 1/2, ensartinib phase 1/2, ficonalkib, conteltinib and TQ-B3139 (queue item 57). The two PROFILE 1001 rows may also cover the same patients (queue item 44). Delete this note once resolved.]**
 
 ---
 
