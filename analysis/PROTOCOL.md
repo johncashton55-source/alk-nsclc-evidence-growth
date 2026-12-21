@@ -221,3 +221,8 @@ than resolved — if the three routes disagree, that is the finding.
   its results by prior treatment and its Discussion both support the post-crizotinib group. The
   supplement gives no PFS by prior treatment. Cohort values do not enter the trends, so no result
   changed.
+- **21 Dec 2026** — data added. Deulorlatinib phase 1 (row 58) was checked against the paper's
+  abstract. The recorded values and trial number match. The post-crizotinib cohort (n = 14) was
+  missing and has been added: response 71.4%, intracranial response 50%. The assessor, PFS and
+  intracranial denominators need the full paper (queue item 37). Cohort values do not enter the
+  trends, so no result changed.
