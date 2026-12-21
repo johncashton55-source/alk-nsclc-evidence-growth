@@ -124,3 +124,10 @@ than resolved — if the three routes disagree, that is the finding.
   (TKI-pretreated) and both ALTA arms. Moving all seven to their most plausible alternative
   year gives an experimental PFS slope of 1.40 months/year (p < 0.001) and leaves the
   response-rate trends non-significant.
+- **21 Dec 2026** — data correction, not a change of method. The lorlatinib EXP2-3A row held
+  registry values for EXP2 alone (n = 27) against the pooled N of 59. It now holds the pooled
+  figures: ORR 69.5% and intracranial ORR 87.0% (PMID 30413378) and median PFS 11.1 months
+  (PMC7540988), dated 2018. The PFS value and its year await confirmation in the full 2018
+  paper. The experimental PFS slope changed from 1.23 to 1.24 months/year. Six rows of the
+  seven listed above remain unsettled; moving them to their alternative years gives 1.43
+  months/year (p < 0.001), with the response-rate trends still non-significant.

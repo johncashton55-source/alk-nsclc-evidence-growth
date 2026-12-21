@@ -31,8 +31,8 @@
   "preclinical_targets": 78
  },
  "verification": {
-  "Extracted_OpenAccess": 521,
-  "Verified_Registry": 28,
+  "Extracted_OpenAccess": 522,
+  "Verified_Registry": 27,
   "Needs_PDF_Verification": 14,
   "Verified_From_Review": 2
  },
@@ -102,36 +102,36 @@
  },
  "A_exp_pfs_vs_year": {
   "n": 42,
-  "slope": 1.22522,
-  "intercept": -2459.2357,
-  "se": 0.31969,
-  "t": 3.833,
-  "p": 0.00044,
-  "r2": 0.269,
-  "ci_lo": 0.59863,
-  "ci_hi": 1.85181
+  "slope": 1.24178,
+  "intercept": -2492.7118,
+  "se": 0.32483,
+  "t": 3.823,
+  "p": 0.00045,
+  "r2": 0.268,
+  "ci_lo": 0.60512,
+  "ci_hi": 1.87845
  },
  "A_orr_vs_year": {
   "n": 44,
-  "slope": 0.10908,
-  "intercept": -156.8259,
-  "se": 0.70393,
-  "t": 0.155,
-  "p": 0.87759,
-  "r2": 0.001,
-  "ci_lo": -1.27063,
-  "ci_hi": 1.48879
+  "slope": 0.00654,
+  "intercept": 50.1889,
+  "se": 0.71557,
+  "t": 0.009,
+  "p": 0.99275,
+  "r2": 0.0,
+  "ci_lo": -1.39597,
+  "ci_hi": 1.40905
  },
  "A_icorr_vs_year": {
   "n": 32,
-  "slope": 0.54607,
-  "intercept": -1041.7651,
-  "se": 1.04134,
-  "t": 0.524,
-  "p": 0.60386,
-  "r2": 0.009,
-  "ci_lo": -1.49495,
-  "ci_hi": 2.58709
+  "slope": 0.3926,
+  "intercept": -730.6811,
+  "se": 1.09742,
+  "t": 0.358,
+  "p": 0.72304,
+  "r2": 0.004,
+  "ci_lo": -1.75835,
+  "ci_hi": 2.54355
  },
  "B_loghr_by_generation": {
   "1G": {
@@ -202,10 +202,10 @@
    "median_N": 343
   },
   "2015-2018": {
-   "k": 17,
-   "randomised_pct": 35.3,
-   "central_review_pct": 52.9,
-   "median_N": 207
+   "k": 18,
+   "randomised_pct": 33.3,
+   "central_review_pct": 55.6,
+   "median_N": 173
   },
   "2019-2022": {
    "k": 20,
@@ -214,22 +214,22 @@
    "median_N": 154
   },
   "2023-2027": {
-   "k": 22,
-   "randomised_pct": 54.5,
-   "central_review_pct": 45.5,
-   "median_N": 192
+   "k": 21,
+   "randomised_pct": 57.1,
+   "central_review_pct": 42.9,
+   "median_N": 198
   }
  },
  "C_trial_size_vs_year": {
   "n": 64,
-  "slope": -12.53473,
-  "intercept": 25545.2177,
-  "se": 5.32292,
-  "t": -2.355,
-  "p": 0.02171,
-  "r2": 0.082,
-  "ci_lo": -22.96767,
-  "ci_hi": -2.1018
+  "slope": -11.58746,
+  "intercept": 23629.9412,
+  "se": 5.39834,
+  "t": -2.146,
+  "p": 0.03575,
+  "r2": 0.069,
+  "ci_lo": -22.16821,
+  "ci_hi": -1.00671
  },
  "C_meta_regression_logHR": {
   "intercept": {
