@@ -131,3 +131,12 @@ than resolved — if the three routes disagree, that is the finding.
   paper. The experimental PFS slope changed from 1.23 to 1.24 months/year. Six rows of the
   seven listed above remain unsettled; moving them to their alternative years gives 1.43
   months/year (p < 0.001), with the response-rate trends still non-significant.
+- **21 Dec 2026** — data corrections, not a change of method. ASCEND-1: N changed from 304
+  (everyone enrolled) to 246 (the lung cancer patients the results describe). Lorlatinib China
+  phase 2: the row paired all 109 patients with cohort 1 results, so it is now two rows,
+  cohort 1 (N 67) and cohort 2 (N 42, ORR 47.6%, median PFS 5.6 months); cohort 2 had been
+  missing from every trend. Clinical rows rose from 66 to 67. The experimental PFS slope
+  changed from 1.24 to 1.15 months/year (p = 0.001); response-rate trends remain
+  non-significant and the hazard-ratio results are unchanged. With the six unsettled rows
+  above moved to their alternative years, the PFS slope is 1.31 months/year (p < 0.001). The
+  year of the ASCEND-1 values is also unconfirmed.

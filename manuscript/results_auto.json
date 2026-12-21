@@ -18,7 +18,7 @@
   ]
  },
  "counts": {
-  "clinical_rows": 66,
+  "clinical_rows": 67,
   "clinical_trials_unique": 52,
   "clinical_randomised_rows": 30,
   "clinical_patients_randomised": 8084,
@@ -32,7 +32,7 @@
  },
  "verification": {
   "Extracted_OpenAccess": 522,
-  "Verified_Registry": 27,
+  "Verified_Registry": 28,
   "Needs_PDF_Verification": 14,
   "Verified_From_Review": 2
  },
@@ -101,37 +101,37 @@
   "ci_hi": 1.0488
  },
  "A_exp_pfs_vs_year": {
-  "n": 42,
-  "slope": 1.24178,
-  "intercept": -2492.7118,
-  "se": 0.32483,
-  "t": 3.823,
-  "p": 0.00045,
-  "r2": 0.268,
-  "ci_lo": 0.60512,
-  "ci_hi": 1.87845
+  "n": 43,
+  "slope": 1.15124,
+  "intercept": -2310.1531,
+  "se": 0.32951,
+  "t": 3.494,
+  "p": 0.00116,
+  "r2": 0.229,
+  "ci_lo": 0.5054,
+  "ci_hi": 1.79707
  },
  "A_orr_vs_year": {
-  "n": 44,
-  "slope": 0.00654,
-  "intercept": 50.1889,
-  "se": 0.71557,
-  "t": 0.009,
-  "p": 0.99275,
+  "n": 45,
+  "slope": -0.09747,
+  "intercept": 259.9242,
+  "se": 0.70333,
+  "t": -0.139,
+  "p": 0.89042,
   "r2": 0.0,
-  "ci_lo": -1.39597,
-  "ci_hi": 1.40905
+  "ci_lo": -1.476,
+  "ci_hi": 1.28106
  },
  "A_icorr_vs_year": {
-  "n": 32,
-  "slope": 0.3926,
-  "intercept": -730.6811,
-  "se": 1.09742,
-  "t": 0.358,
-  "p": 0.72304,
-  "r2": 0.004,
-  "ci_lo": -1.75835,
-  "ci_hi": 2.54355
+  "n": 33,
+  "slope": 0.2371,
+  "intercept": -416.8927,
+  "se": 1.06761,
+  "t": 0.222,
+  "p": 0.8257,
+  "r2": 0.002,
+  "ci_lo": -1.85541,
+  "ci_hi": 2.32961
  },
  "B_loghr_by_generation": {
   "1G": {
@@ -214,22 +214,22 @@
    "median_N": 154
   },
   "2023-2027": {
-   "k": 21,
-   "randomised_pct": 57.1,
-   "central_review_pct": 42.9,
-   "median_N": 198
+   "k": 22,
+   "randomised_pct": 54.5,
+   "central_review_pct": 40.9,
+   "median_N": 192
   }
  },
  "C_trial_size_vs_year": {
-  "n": 64,
-  "slope": -11.58746,
-  "intercept": 23629.9412,
-  "se": 5.39834,
-  "t": -2.146,
-  "p": 0.03575,
-  "r2": 0.069,
-  "ci_lo": -22.16821,
-  "ci_hi": -1.00671
+  "n": 65,
+  "slope": -11.94669,
+  "intercept": 24352.1463,
+  "se": 5.35754,
+  "t": -2.23,
+  "p": 0.02933,
+  "r2": 0.073,
+  "ci_lo": -22.44746,
+  "ci_hi": -1.44592
  },
  "C_meta_regression_logHR": {
   "intercept": {
