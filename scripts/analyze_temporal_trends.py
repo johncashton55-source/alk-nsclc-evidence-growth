@@ -157,7 +157,7 @@ for r in CLIN:
     if r["_se"] is None:
         _lo, _hi = num(r.get("Hr Lo")), num(r.get("Hr Hi"))
         _w = num(r.get("Ci Width")) or 95.0
-        _z = {90.0: 1.645, 95.0: 1.96, 98.0: 2.326, 98.02: 2.33, 99.0: 2.576}.get(_w, 1.96)
+        _z = 1.96 if _w == 95.0 else float(stats.norm.ppf(0.5 + _w / 200))
         if _lo is not None and _hi is not None and _lo > 0 and _hi > 0:
             r["_se"] = (math.log(_hi) - math.log(_lo)) / (2 * _z)
     r["_gen"] = (r.get("Generation") or "").strip()
@@ -668,7 +668,7 @@ table("table1_clinical_randomised",
       [[r.get("Trial") + (" [subgroup]" if is_subgroup(r) else ""),
         r["_gen"], r.get("Line"), r.get("N Total"), r.get("Assessor"),
         r.get("Pfs Exp"), r.get("Pfs Ctrl"), hr_ci(r),
-        r.get("Log Hr"), r.get("Se Log Hr"), int(r["_year"]), r.get("Verification")]
+        round(r["_loghr"], 4), round(r["_se"], 4) if r["_se"] else None, int(r["_year"]), r.get("Verification")]
        for r in sorted(hr_all, key=lambda x: (str(x["_gen"] or ""), x["_year"] or 0))],
       "Every randomised readout with an extractable hazard ratio, including subgroup readouts "
       "and successive data cuts of one trial, which are not independent of one another. NR, not "

@@ -463,9 +463,10 @@ const FIELDS={
    ['n_exp','N experimental'],['n_ctrl','N comparator'],['orr_exp','ORR experimental (%)'],
    ['orr_ctrl','ORR comparator (%)'],['pfs_exp','Median PFS experimental (mo)'],
    ['pfs_ctrl','Median PFS comparator (mo)'],['hr_pfs','HR for PFS'],['hr_lo','HR lower CI'],
-   ['hr_hi','HR upper CI'],['ic_orr_exp','Intracranial ORR exp (%)'],['ic_orr_ctrl','Intracranial ORR ctrl (%)'],
+   ['hr_hi','HR upper CI'],['ci_width','CI width for the HR in % (blank = 95)'],['ic_orr_exp','Intracranial ORR exp (%)'],['ic_orr_ctrl','Intracranial ORR ctrl (%)'],
    ['os_exp','Median OS exp'],['os_ctrl','Median OS ctrl'],['hr_os','HR for OS'],
-   ['year_readout','Year of readout'],['pmid','PMID'],['doi','DOI'],['source','Source description']],
+   ['year_readout','Year of readout'],
+   ['year_efficacy','Year PFS/response first published, if earlier'],['pmid','PMID'],['doi','DOI'],['source','Source description']],
  preclinical:[['paper','Paper title'],['first_author','First author'],['year','Year'],
    ['pmid','PMID'],['drug','Drug'],['drug_generation','Generation'],['assay','Assay'],
    ['model','Model / cell system'],['target','Target (WT or mutation)'],['ic50_nM','IC50 (nM)'],
@@ -535,17 +536,27 @@ function sheetFrom(rows){
   const cols=[...new Set(rows.flatMap(r=>Object.keys(r)))];
   return XLSX.utils.json_to_sheet(rows.map(r=>Object.fromEntries(cols.map(c=>[c,r[c]==null?'':r[c]]))),{header:cols});
 }
-$('#expXlsx').onclick=()=>{
-  const wb=XLSX.utils.book_new();
+$('#expXlsx').onclick=async()=>{
+  // The curation tabs come from this page. The dictionary and the reference tabs
+  // (README, Search_Log, Review_Conflicts) are fetched, and any that fail are reported.
+  const get=n=>fetch('data/'+n+'.json').then(r=>{if(!r.ok)throw new Error(n);return r.json();}).catch(()=>null);
+  const [dict,ref]=await Promise.all([get('dictionary'),get('reference_tabs')]);
+  const wb=XLSX.utils.book_new(), missing=[];
+  const addRef=n=>{
+    if(ref&&ref[n])XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(ref[n]),n);
+    else missing.push(n);};
+  addRef('README');
   XLSX.utils.book_append_sheet(wb,sheetFrom(all('clinical')),'Clinical_Trials');
   XLSX.utils.book_append_sheet(wb,sheetFrom(all('preclinical')),'Preclinical_Studies');
   const q=SEED.queue.map(r=>Object.assign({},r,{Status:DB.queueStatus[r.Rank]||r.Status}));
   XLSX.utils.book_append_sheet(wb,sheetFrom(q),'Extraction_Queue');
-  fetch('data/dictionary.json').then(r=>r.json()).then(d=>{
-    XLSX.utils.book_append_sheet(wb,sheetFrom(d),'Data_Dictionary');
-    XLSX.writeFile(wb,'ALK_Evidence_Database.xlsx');
-  }).catch(()=>XLSX.writeFile(wb,'ALK_Evidence_Database.xlsx'));
-  toast('Workbook downloaded \u2014 save it into the project folder');
+  if(dict)XLSX.utils.book_append_sheet(wb,sheetFrom(dict),'Data_Dictionary');
+  else missing.push('Data_Dictionary');
+  addRef('Search_Log'); addRef('Review_Conflicts');
+  XLSX.writeFile(wb,'ALK_Evidence_Database.xlsx');
+  if(missing.length)alert('The workbook was downloaded without these tabs: '+missing.join(', ')+
+    '. Your rows are included, but do not save it over the project copy. Reload the page and export again.');
+  else toast('Workbook downloaded \u2014 save it into the project folder');
 };
 function csv(rows,name){
   const ws=sheetFrom(rows), out=XLSX.utils.sheet_to_csv(ws);

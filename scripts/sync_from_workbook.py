@@ -33,6 +33,26 @@ SHEETS = [
     ("Data_Dictionary", None, "dictionary.json"),
 ]
 
+# Tabs the app does not edit but must write back out, or an export saved over the
+# workbook would lose them. Kept as raw rows because README has no header row.
+REFERENCE_TABS = ("README", "Search_Log", "Review_Conflicts")
+
+
+def sync_reference_tabs(wb):
+    """Refresh reference_tabs.json, keeping the stored copy of any tab the workbook lacks."""
+    path = os.path.join(ROOT, "docs", "data", "reference_tabs.json")
+    tabs = {}
+    if os.path.exists(path):
+        with io.open(path, encoding="utf-8") as fh:
+            tabs = json.load(fh)
+    for name in REFERENCE_TABS:
+        if name in wb.sheetnames:
+            tabs[name] = [list(r) for r in wb[name].iter_rows(values_only=True)]
+            print("  %-20s %5d lines -> docs/data/reference_tabs.json" % (name, len(tabs[name])))
+        else:
+            print("  %-20s missing from the workbook, stored copy kept" % name)
+    write(path, tabs)
+
 
 def rows_of(ws):
     cols = [c.value for c in ws[1]]
@@ -68,6 +88,7 @@ def main():
         ue = sum(1 for r in rows if str(r.get("Verification", "")) == "User_Entered")
         if ue:
             print("  %-20s   of which %d User_Entered (added through the app)" % ("", ue))
+    sync_reference_tabs(wb)
     print("Synced. Commit docs/data/*.json to update the live app's starting point.")
 
 
