@@ -382,7 +382,7 @@ The headline result is that this evidence base does **not** grow the way the sta
 
 - *The L1196M gatekeeper mutation* was found in a patient relapsing on an ALK inhibitor in 2010 (PMID 20979473). Compounds covering it were published in 2011.
 - *Central nervous system progression.* In 2011, a patient whose brain metastases had progressed on crizotinib was found to have very little drug in the cerebrospinal fluid, about 0.3% of the plasma level (PMID 21422405, as reported in PMID 26342831). Intracranial activity of alectinib in animal models followed in 2014.
-- *G1202R.* Solvent-front mutations were described in crizotinib-resistant tumours in 2012 (PMID 22277784), and lorlatinib's activity against G1202R was published in 2015. Repeat biopsies then showed that G1202R becomes more frequent after second-generation inhibitors (PMID 27432227).
+- *G1202R.* Solvent-front mutations were described in crizotinib-resistant tumours in 2012 (PMID 22277784), and lorlatinib's activity against G1202R was published in 2014 (PMID 24819116). Repeat biopsies then showed that G1202R becomes more frequent after second-generation inhibitors (PMID 27432227).
 - *Compound mutations* were found in 7 of 20 biopsies from patients whose disease had progressed on lorlatinib in 2018 (PMID 29650534). Potent inhibition of G1202R/L1196M was published in 2021.
 - *TRK-mediated neurotoxicity.* Central nervous system effects were reported in about 40% of patients on lorlatinib in 2019 (PMID 30890623). NVL-655, designed to avoid the TRK inhibition considered dose-limiting in the clinic, was published in 2024 (PMID 39269178).
 

@@ -493,12 +493,12 @@
    "problem_year": 2012,
    "problem_source": "Katayama 2012 Sci Transl Med, crizotinib-resistant tumours",
    "problem_pmid": "22277784",
-   "preclinical_year": 2015,
-   "preclinical_source": "Zou 2015 lorlatinib, G1202R pALK IC50 77-113 nM (PMID 26144315)",
+   "preclinical_year": 2014,
+   "preclinical_source": "Johnson 2014 lorlatinib, G1202R pALK IC50 77 nM (PMID 24819116)",
    "clinical_year": 2018,
    "clinical_source": "Solomon 2018 lorlatinib phase 2 (PMID 30413378)",
-   "lag_years": 3,
-   "response_years": 3
+   "lag_years": 4,
+   "response_years": 2
   },
   {
    "capability": "Coverage of G1202R compound mutations",
@@ -543,7 +543,7 @@
  "F_lag_summary": {
   "k": 7,
   "median_lag_years": 3.0,
-  "mean_lag_years": 2.71,
+  "mean_lag_years": 2.86,
   "range": [
    1,
    4
@@ -551,14 +551,14 @@
  },
  "F_lag_trend": {
   "n": 7,
-  "slope": -0.03879,
-  "intercept": 80.8879,
-  "se": 0.07182,
-  "t": -0.54,
-  "p": 0.6123,
-  "r2": 0.055,
-  "ci_lo": -0.17957,
-  "ci_hi": 0.10198
+  "slope": -0.045,
+  "intercept": 93.5321,
+  "se": 0.08033,
+  "t": -0.56,
+  "p": 0.5995,
+  "r2": 0.059,
+  "ci_lo": -0.20244,
+  "ci_hi": 0.11244
  },
  "F_clinic_first": {
   "k_clinic_led": 5,

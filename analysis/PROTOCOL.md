@@ -179,3 +179,9 @@ than resolved — if the three routes disagree, that is the finding.
   years from report to clinical readout (range 3-7). The classification is a judgement made after
   the lag results were known. The dates come from key papers, not a systematic search (queue
   item 58). The translational lag and all other results are unchanged.
+- **21 Dec 2026** — data correction. The first preclinical demonstration of G1202R coverage was
+  re-dated from 2015 (Zou, PMID 26144315) to 2014 (Johnson, PMID 24819116), which reported
+  lorlatinib at 77 nM in cells. The value was read from ChEMBL, because the abstract does not
+  name G1202R. For this pair, the time from clinical report to solution changed from 3 to 2 years
+  and the translational lag from 3 to 4. Both medians stay at 3.0 years; the mean lag changed
+  from 2.71 to 2.86 and the lag trend from p = 0.612 to p = 0.600.

@@ -136,7 +136,7 @@ This dissociation is the central preclinical result. Medicinal chemistry in this
 
 ### 3.7 Where the signal emerges
 
-<!-- AUTO:signal_emergence -->Pairing each preclinical capability with the first clinical readout that reports the matching endpoint gives a median lag of **3.0 years** (mean 2.71, range 1-4, *k* = 7 capability pairs). The lag is not shortening over the series (-0.039 years per year (95% CI -0.180 to 0.102; *p* = 0.612)).
+<!-- AUTO:signal_emergence -->Pairing each preclinical capability with the first clinical readout that reports the matching endpoint gives a median lag of **3.0 years** (mean 2.86, range 1-4, *k* = 7 capability pairs). The lag is not shortening over the series (-0.045 years per year (95% CI -0.202 to 0.112; *p* = 0.600)).
 
 This lag covers only the step from bench to clinic. In 5 of the 7 pairs with a clinical readout, the problem had already been reported in patients before the preclinical solution was published, by a median of 3.0 years (range 1-5; Table 3). From that first report to the clinical readout of a solution took a median of 6.0 years (range 3-7). The remaining pairs were led by the bench: inhibition of wild-type EML4-ALK and the general potency gain of the second generation. The G1202R compound-mutation and ALK-over-TRK selectivity pairs are the two currently open at the clinical end, and both rest on conference-reported data.<!-- /AUTO:signal_emergence -->
 
@@ -156,7 +156,7 @@ The headline result is that this evidence base does **not** grow the way the sta
 
 - *The L1196M gatekeeper mutation* was found in a patient relapsing on an ALK inhibitor in 2010 (PMID 20979473). Compounds covering it were published in 2011.
 - *Central nervous system progression.* In 2011, a patient whose brain metastases had progressed on crizotinib was found to have very little drug in the cerebrospinal fluid, about 0.3% of the plasma level (PMID 21422405, as reported in PMID 26342831). Intracranial activity of alectinib in animal models followed in 2014.
-- *G1202R.* Solvent-front mutations were described in crizotinib-resistant tumours in 2012 (PMID 22277784), and lorlatinib's activity against G1202R was published in 2015. Repeat biopsies then showed that G1202R becomes more frequent after second-generation inhibitors (PMID 27432227).
+- *G1202R.* Solvent-front mutations were described in crizotinib-resistant tumours in 2012 (PMID 22277784), and lorlatinib's activity against G1202R was published in 2014 (PMID 24819116). Repeat biopsies then showed that G1202R becomes more frequent after second-generation inhibitors (PMID 27432227).
 - *Compound mutations* were found in 7 of 20 biopsies from patients whose disease had progressed on lorlatinib in 2018 (PMID 29650534). Potent inhibition of G1202R/L1196M was published in 2021.
 - *TRK-mediated neurotoxicity.* Central nervous system effects were reported in about 40% of patients on lorlatinib in 2019 (PMID 30890623). NVL-655, designed to avoid the TRK inhibition considered dose-limiting in the clinic, was published in 2024 (PMID 39269178).
 
