@@ -257,7 +257,7 @@ Department of Pharmacology and Toxicology, University of Otago, Dunedin, New Zea
 
 **Results.** <!-- AUTO:abstract_results -->pending first build<!-- /AUTO:abstract_results -->
 
-**Conclusions.** The growth of this evidence base is bottleneck-driven rather than uniform, and its pattern is consistent with clinic-led "reverse translation": resistance, central nervous system progression and toxicity seen in patients defined most of the problems that preclinical work then solved. Potency has advanced sharply against G1202R, a resistance mutation that limits treatment in the clinic, while showing no detectable improvement against wild-type target. Hazard ratios have shown no clear trend while the comparator improved, which is better read as cumulative gain than as stagnation. Preclinical rigor reporting has not improved over nineteen years. Translation may be more reliable where clinical failure defines the preclinical question, but a single field, studied through its successes, cannot establish this.
+**Conclusions.** The growth of this evidence base is bottleneck-driven rather than uniform, and its pattern is consistent with clinic-led "reverse translation": resistance, central nervous system progression and toxicity seen in patients defined most of the problems that preclinical work then solved. Potency has advanced sharply against G1202R, a resistance mutation that limits treatment in the clinic, while showing no detectable improvement against wild-type target. Hazard ratios have shown no clear trend while the comparator improved, which is better read as cumulative gain than as stagnation. Preclinical rigor reporting has not improved over nineteen years.
 
 ---
 
