@@ -159,8 +159,7 @@ def blocks(R):
     mr = R.get("C_meta_regression_logHR", {})
     pr = R["E_rigor_paper_level"]
     B["rigor"] = (
-        "Clinical design rigor by era of readout: %s. Trial size changed by %s, so the field is "
-        "running **smaller**, not larger, trials as it matures.\n\n"
+        "Clinical design rigor by era of readout: %s. Trial size changed by %s, %s.\n\n"
         "In a meta-regression of log hazard ratio on year, blinded central review and log trial "
         "size (*k* = %s), none of the moderators reached significance: year %s, central review "
         "%s, log *N* %s. Open-label design is near-universal in this literature, so the usual "
@@ -173,7 +172,12 @@ def blocks(R):
         % ("; ".join("%s, %.0f%% randomised, %.0f%% central review, median *N* = %s"
                      % (k, d["randomised_pct"], d["central_review_pct"], d["median_N"])
                      for k, d in era.items()),
-           sl(R["C_trial_size_vs_year"], " patients", 1), mr.get("k"),
+           sl(R["C_trial_size_vs_year"], " patients", 1),
+           ("so there is no clear trend" if (R["C_trial_size_vs_year"].get("p") or 1) >= 0.05 else
+            "so trials are getting **smaller** as the field matures"
+            if R["C_trial_size_vs_year"]["slope"] < 0 else
+            "so trials are getting **larger** as the field matures"),
+           mr.get("k"),
            p(mr.get("year_since_2010", {}).get("p")),
            p(mr.get("central_review", {}).get("p")),
            p(mr.get("log_N", {}).get("p")),
@@ -370,7 +374,7 @@ The headline result is that this evidence base does **not** grow the way the sta
 
 **Against the generational narrative.** The relative benefit of second-generation inhibitors over their comparator is indistinguishable from that of crizotinib over its comparator. This is not a failure of the second generation; it is a measurement artefact of an improving control condition. A hazard ratio is only interpretable against what it was measured against, and in this field the comparator changed twice. Any synthesis that pools hazard ratios across these eras without modelling the comparator will mislead.
 
-**On rigor.** The clinical arm is running progressively smaller trials, and the preclinical arm reports blinding in a small minority of papers with no improvement across nineteen years. The second finding replicates what has been found in every preclinical field examined. The first is specific to a field in which the biomarker-defined population is small and the effect sizes are large enough that small trials are adequately powered - a reasonable adaptation, but one that leaves the literature vulnerable to the small-study effects examined in section 3.5.
+**On rigor.** The preclinical arm reports blinding in a small minority of papers, with no improvement across nineteen years, which replicates what has been found in every preclinical field examined. In the clinical arm there is no clear trend in trial size. Many readouts nevertheless rest on modest numbers, because the biomarker-defined population is small and the effect sizes are large, and that leaves the literature vulnerable to the small-study effects examined in section 3.5.
 
 **On translation.** The median lag of about three years from preclinical demonstration to clinical readout is short by the standards of drug development, and the ordering is consistent: the clinic identifies the bottleneck, the bench solves it, the clinic confirms. The preclinical arm in this field is not generating hypotheses so much as answering questions the clinic has already posed. That is a different, and more productive, relationship than the one meta-research usually documents.
 

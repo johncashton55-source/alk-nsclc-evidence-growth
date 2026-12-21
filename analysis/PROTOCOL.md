@@ -147,3 +147,16 @@ than resolved — if the three routes disagree, that is the finding.
   primary endpoint. ELEVATE and ALKOVE-1 could not be traced and count as investigator.
   Central review in 2015-2018, 2019-2022 and 2023-2027 changed from 56%, 50% and 41% to 61%,
   55% and 50%. In the meta-regression, central review changed from p = 0.930 to p = 0.950.
+- **21 Dec 2026** — data corrections, not a change of method. All 28 registry-sourced rows were
+  compared with the posted results; 25 could be matched. Four carried the enrolment of the
+  whole trial instead of the group the results describe: PROFILE 1001 registry row (596 to
+  119), PROFILE 1005 (1069 to 908), NP28761 (134 to 87) and lorlatinib phase 1 (54 to 41). The
+  ALUR arm sizes changed from 72 and 35 to 79 and 40. The trial-size trend changed from -11.9
+  patients per year (p = 0.029) to -7.1 (p = 0.154), so the manuscript no longer says that
+  trials are getting smaller. No other trend uses these counts.
+- **21 Dec 2026** — correction to the year sensitivity analyses above. They moved the PROFILE
+  1001 registry row to 2021 on the mistaken basis that it covered 596 patients. It covers 119,
+  and its year is unknown. Moving the other five unsettled rows gives an experimental PFS slope
+  of 1.27 months/year (p < 0.001), against 1.15 in the main analysis. That row probably overlaps
+  with the other PROFILE 1001 row; dropping either one gives 1.20 or 1.21 months/year
+  (p < 0.01), and the response-rate trends stay non-significant.

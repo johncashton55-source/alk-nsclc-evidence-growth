@@ -199,7 +199,7 @@
    "k": 5,
    "randomised_pct": 40.0,
    "central_review_pct": 40.0,
-   "median_N": 343
+   "median_N": 149
   },
   "2015-2018": {
    "k": 18,
@@ -222,14 +222,14 @@
  },
  "C_trial_size_vs_year": {
   "n": 65,
-  "slope": -11.94669,
-  "intercept": 24352.1463,
-  "se": 5.35754,
-  "t": -2.23,
-  "p": 0.02933,
-  "r2": 0.073,
-  "ci_lo": -22.44746,
-  "ci_hi": -1.44592
+  "slope": -7.08797,
+  "intercept": 14524.4071,
+  "se": 4.91491,
+  "t": -1.442,
+  "p": 0.15422,
+  "r2": 0.032,
+  "ci_lo": -16.72119,
+  "ci_hi": 2.54524
  },
  "C_meta_regression_logHR": {
   "intercept": {
