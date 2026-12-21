@@ -213,3 +213,11 @@ than resolved — if the three routes disagree, that is the finding.
   for deulorlatinib phase 1, results are kept by cohort because the trial mixes treatment lines, so
   they do not enter the response-rate trends. Provenance changed from Needs_PDF_Verification to
   Extracted_OpenAccess. No trend changed.
+- **21 Dec 2026** — data correction. Iruplinalkib phase 1 (row 62) was checked against its
+  supplementary tables. The post-crizotinib response rate changed from 43.3% (29 of 67) to 43.9%
+  (29 of 66), because the abstract's figure included one patient not in the ALK-rearranged group.
+  PFS by cohort was added for the expansion phase: not reached in TKI-naive patients and 6.9
+  months after crizotinib. The paper is inconsistent about which group the 6.9 months describes;
+  its results by prior treatment and its Discussion both support the post-crizotinib group. The
+  supplement gives no PFS by prior treatment. Cohort values do not enter the trends, so no result
+  changed.
