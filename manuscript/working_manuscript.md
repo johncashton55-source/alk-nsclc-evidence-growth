@@ -106,7 +106,7 @@ Within trials reporting more than one data cut of the same population (*k* = 3),
 
 ### 3.4 Rigor over time, and as a moderator
 
-<!-- AUTO:rigor -->Clinical design rigor by era of readout: 2010-2014, 40% randomised, 40% central review, median *N* = 149; 2015-2018, 33% randomised, 61% central review, median *N* = 173; 2019-2022, 45% randomised, 55% central review, median *N* = 154; 2023-2027, 54% randomised, 50% central review, median *N* = 192. Trial size changed by -7.1 patients per year (95% CI -16.7 to 2.5; *p* = 0.154), so there is no clear trend.
+<!-- AUTO:rigor -->Clinical design rigor by era of readout: 2010-2014, 40% randomised, 40% central review, median *N* = 149; 2015-2018, 33% randomised, 61% central review, median *N* = 173; 2019-2022, 45% randomised, 55% central review, median *N* = 154; 2023-2027, 54% randomised, 50% central review, median *N* = 192. Trial size changed by -7.2 patients per year (95% CI -17.0 to 2.5; *p* = 0.152), so there is no clear trend.
 
 In a meta-regression of log hazard ratio on year, blinded central review and log trial size (*k* = 16), none of the moderators reached significance: year *p* = 0.624, central review *p* = 0.950, log *N* *p* = 0.194. Open-label design is near-universal in this literature, so the usual blinding contrast is unavailable; independent central review is the only workable proxy and it does not predict effect size here.
 
@@ -156,13 +156,13 @@ The headline result is that this evidence base does **not** grow the way the sta
 
 **On rigor.** The preclinical arm reports blinding in a small minority of papers, with no improvement across nineteen years, which replicates what has been found in every preclinical field examined. In the clinical arm there is no clear trend in trial size. Many readouts nevertheless rest on modest numbers, because the biomarker-defined population is small and the effect sizes are large, and that leaves the literature vulnerable to the small-study effects examined in section 3.5.
 
-**[TO REVIEW - trial size: this paragraph was reworded on 21 December 2026, after four corrected patient counts removed the earlier trend towards smaller trials (now p = 0.154). Trial counts taken from papers are still unchecked, so this result may move again: queue item 57. Delete this note once checked.]**
+**[TO REVIEW - trial size: this paragraph was reworded on 21 December 2026, after corrected patient counts removed the earlier trend towards smaller trials (now p = 0.152). Nine counts have been corrected so far, but most counts taken from papers are still unchecked, so this result may move again: queue item 57. Delete this note once checked.]**
 
 **On translation.** The median lag of about three years from preclinical demonstration to clinical readout is short by the standards of drug development, and the ordering is consistent: the clinic identifies the bottleneck, the bench solves it, the clinic confirms. The preclinical arm in this field is not generating hypotheses so much as answering questions the clinic has already posed. That is a different, and more productive, relationship than the one meta-research usually documents.
 
 **Limitations.** <!-- AUTO:limitations_counts -->16 of 566 value-bearing rows (3%) still carry *Needs_PDF_Verification* or *Verified_From_Review* status and are excluded from no analysis but weaken several of them, particularly the fourth-generation column, which currently has no peer-reviewed clinical efficacy publication.<!-- /AUTO:limitations_counts --> The capability pairs in section 3.7 are necessarily judgement calls about what counts as the first demonstration of a capability; they are tabulated explicitly so that readers can disagree with specific rows. Hazard ratios from trials with different comparators are not pooled, but they are plotted on one axis, which invites exactly the comparison the discussion warns against. Preclinical IC50 values are compared across papers and assay formats; within-paper fold-shifts are the more defensible quantity and are reported alongside.
 
-**[TO REVIEW - patient counts: consider adding a limitation. Some rows may list everyone enrolled rather than the patients the results describe. Registry rows have been checked; rows from papers have not, and five look affected: brigatinib phase 1/2, ensartinib phase 1/2, ficonalkib, conteltinib and TQ-B3139 (queue item 57). The two PROFILE 1001 rows may also cover the same patients (queue item 44). Delete this note once resolved.]**
+**[TO REVIEW - patient counts: consider adding a limitation. Some rows may list everyone enrolled rather than the patients the results describe. Registry rows and five rows from papers have been checked and corrected; the other rows from papers have not, and the two deulorlatinib rows look affected (queue item 57). The two PROFILE 1001 rows may also cover the same patients (queue item 44). Delete this note once resolved.]**
 
 ---
 

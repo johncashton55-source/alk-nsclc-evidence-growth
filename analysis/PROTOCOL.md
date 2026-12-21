@@ -160,3 +160,14 @@ than resolved — if the three routes disagree, that is the finding.
   of 1.27 months/year (p < 0.001), against 1.15 in the main analysis. That row probably overlaps
   with the other PROFILE 1001 row; dropping either one gives 1.20 or 1.21 months/year
   (p < 0.01), and the response-rate trends stay non-significant.
+- **21 Dec 2026** — data corrections, not a change of method. Five paper-sourced rows were checked
+  against the papers (full text for three, abstract only for ficonalkib and TQ-B3139). All five
+  carried total enrolment instead of the group the results describe: brigatinib phase 1/2 (137
+  to 79), ensartinib phase 1/2 (131 to 60), ficonalkib (127 to 80), conteltinib (64 to 39) and
+  TQ-B3139 phase 1 (63 to 43). The brigatinib response rate changed from 72 to 67, so that it
+  comes from the same 79 patients and 2022 report as PFS and OS. Conteltinib and TQ-B3139 are
+  now labelled ALKi-naive. Four trial registration numbers belonged to other studies and were
+  corrected (ficonalkib, both deulorlatinib rows, TQ-B3139). The trial-size trend changed from
+  -7.1 patients per year (p = 0.154) to -7.2 (p = 0.152) and the response-rate trend from
+  p = 0.890 to p = 0.871; nothing else changed. Other paper-sourced rows remain unchecked
+  (queue item 57).
