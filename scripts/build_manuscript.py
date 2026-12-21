@@ -519,9 +519,7 @@ def render_docx(text):
     i = 0
     while i < len(lines):
         ln = lines[i].rstrip()
-        if ln.startswith("<!--"):
-            i += 1
-            continue
+        # Strip markers only: AUTO blocks open on the same line as their first paragraph.
         ln = re.sub(r"<!--.*?-->", "", ln)
         if not ln.strip():
             i += 1

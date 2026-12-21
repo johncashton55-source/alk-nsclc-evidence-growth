@@ -194,3 +194,16 @@ than resolved — if the three routes disagree, that is the finding.
   compound-mutation (2018) dates were confirmed in full text. The L1196M (2010) and crizotinib
   spinal fluid (2011) papers are paywalled, and their dates rest on later papers (queue item 58).
   The translational lag and all other results are unchanged.
+- **21 Dec 2026** — data corrections, not a change of method. The remaining 32 paper-sourced rows
+  with a published paper were checked for patient counts (full text where free, otherwise the
+  abstract). Ten did not match the group the results describe: PROFILE 1014 brain metastases (343
+  to 79), pooled crizotinib brain metastases (888 to 109), E4512 (166 to 153), ASCEND-8 450 mg
+  (306 to 73), pooled alectinib CNS (136 to 50), ensartinib China (160 to 147), deulorlatinib
+  phase 1 (198 to 144) and phase 2 (163 to 158), iruplinalkib phase 1 (153 to 137) and entrectinib
+  phase 1 (84 to 7). For pooled alectinib and ensartinib China, using the patients assessable for
+  the recorded response is a judgement. The eXalt3 crizotinib arm changed from 146 to 147. The ALEX
+  brain-metastasis intracranial response changed from 85.7 vs 71.4 (prior radiotherapy only) to
+  81.0 vs 50.0 (all measurable disease). ALKOVE-1 has no published paper to check. The trial-size
+  trend changed from -7.2 patients per year (p = 0.152) to -1.1 (p = 0.792), the intracranial
+  response trend from p = 0.826 to p = 0.794, and the randomised-row total from 8,084 to 7,574.
+  No other trend and no meta-regression result changed.

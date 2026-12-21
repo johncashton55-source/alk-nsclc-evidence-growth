@@ -21,7 +21,7 @@
   "clinical_rows": 67,
   "clinical_trials_unique": 52,
   "clinical_randomised_rows": 30,
-  "clinical_patients_randomised": 8084,
+  "clinical_patients_randomised": 7574,
   "clinical_with_loghr": 25,
   "clinical_with_loghr_ci": 24,
   "preclinical_rows": 499,
@@ -124,14 +124,14 @@
  },
  "A_icorr_vs_year": {
   "n": 33,
-  "slope": 0.2371,
-  "intercept": -416.8927,
-  "se": 1.06761,
-  "t": 0.222,
-  "p": 0.8257,
+  "slope": 0.27818,
+  "intercept": -500.0407,
+  "se": 1.05725,
+  "t": 0.263,
+  "p": 0.7942,
   "r2": 0.002,
-  "ci_lo": -1.85541,
-  "ci_hi": 2.32961
+  "ci_lo": -1.79403,
+  "ci_hi": 2.35039
  },
  "B_loghr_by_generation": {
   "1G": {
@@ -205,31 +205,31 @@
    "k": 18,
    "randomised_pct": 33.3,
    "central_review_pct": 61.1,
-   "median_N": 173
+   "median_N": 130
   },
   "2019-2022": {
    "k": 20,
    "randomised_pct": 45.0,
    "central_review_pct": 55.0,
-   "median_N": 154
+   "median_N": 138
   },
   "2023-2027": {
    "k": 22,
    "randomised_pct": 54.5,
    "central_review_pct": 50.0,
-   "median_N": 192
+   "median_N": 172
   }
  },
  "C_trial_size_vs_year": {
   "n": 65,
-  "slope": -7.23085,
-  "intercept": 14809.6931,
-  "se": 4.98927,
-  "t": -1.449,
-  "p": 0.15222,
-  "r2": 0.032,
-  "ci_lo": -17.00982,
-  "ci_hi": 2.54812
+  "slope": -1.13738,
+  "intercept": 2474.198,
+  "se": 4.30387,
+  "t": -0.264,
+  "p": 0.79243,
+  "r2": 0.001,
+  "ci_lo": -9.57297,
+  "ci_hi": 7.29821
  },
  "C_meta_regression_logHR": {
   "intercept": {

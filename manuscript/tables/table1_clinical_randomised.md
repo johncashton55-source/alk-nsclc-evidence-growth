@@ -2,7 +2,7 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | PROFILE 1007 | 1G | 2L | 347 | IRR | 7.7 | 3 | 0.487 (0.371-0.638) | -0.7195 | 0.1383 | 2013 | Verified_Registry |
 | PROFILE 1014 | 1G | 1L | 343 | IRR | 10.9 | 7 | 0.454 (0.346-0.596) | -0.7897 | 0.1387 | 2014 | Verified_Registry |
-| PROFILE 1014 (intracranial) [subgroup] | 1G | 1L | 343 | IRR | 9 | 4 | 0.4 (NR) | -0.9163 |  | 2016 | Extracted_OpenAccess |
+| PROFILE 1014 (intracranial) [subgroup] | 1G | 1L | 79 | IRR | 9 | 4 | 0.4 (NR) | -0.9163 |  | 2016 | Extracted_OpenAccess |
 | PROFILE 1029 (East Asian) | 1G | 1L | 207 | IRR | 11.1 | 6.8 | 0.402 (0.286-0.565) | -0.9113 | 0.1737 | 2018 | Verified_Registry |
 | ASCEND-4 | 2G | 1L | 376 | BIRC | 16.6 | 8.1 | 0.55 (0.42-0.73) | -0.5978 | 0.141 | 2017 | Verified_Registry |
 | ASCEND-5 | 2G | >=3L (post-crizotinib) | 231 | BIRC | 5.4 | 1.6 | 0.49 (0.36-0.67) | -0.7133 | 0.1585 | 2017 | Verified_Registry |
