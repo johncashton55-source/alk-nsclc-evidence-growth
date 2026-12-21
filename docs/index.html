@@ -444,13 +444,23 @@ function calc(){
     $('#o_g').textContent=`d = ${d.toFixed(4)}   J = ${J.toFixed(4)}   g = ${g.toFixed(4)}   SE(g) = ${Math.sqrt(vg).toFixed(4)}`;
   } else $('#o_g').innerHTML='g = J \u00d7 (m1 \u2212 m2) / s<sub>pooled</sub>';
   const hr=nv('c_hr'),lo=nv('c_lo'),hi=nv('c_hi'),w=nv('c_ciw')||95;
-  const z={90:1.645,95:1.96,98:2.326,98.02:2.33,99:2.576}[w]||1.96;
+  const z=w>0&&w<100?(w===95?1.96:zFor(w)):NaN;
   if(isFinite(hr)&&hr>0){
     let s=`logHR = ${Math.log(hr).toFixed(4)}`;
-    if(isFinite(lo)&&isFinite(hi)&&lo>0&&hi>0)
-      s+=`   SE = ${((Math.log(hi)-Math.log(lo))/(2*z)).toFixed(4)}   (z = ${z}, ${w}% CI)`;
+    if(!isFinite(z))s+='   SE needs a CI width between 0 and 100%';
+    else if(isFinite(lo)&&isFinite(hi)&&lo>0&&hi>0)
+      s+=`   SE = ${((Math.log(hi)-Math.log(lo))/(2*z)).toFixed(4)}   (z = ${z.toFixed(3)}, ${w}% CI)`;
     $('#o_hr').textContent=s;
-  } else $('#o_hr').textContent='logHR = ln(HR); SE = (lnU \u2212 lnL) / z';
+  } else $('#o_hr').textContent='logHR = ln(HR); SE = (lnU \u2212 lnL) / 2z';
+}
+// Two-sided normal quantile for a CI of width w%, by bisection on the normal CDF
+// (CDF from its power series), so any width works and not only the common ones.
+function zFor(w){
+  const inner=x=>{let t=x,s=x;for(let k=1;k<400&&Math.abs(t)>1e-17;k++){t*=x*x/(2*k+1);s+=t;}
+    return 2*s*Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);};   // P(|Z| < x)
+  let a=0,b=8;
+  for(let i=0;i<60;i++){const m=(a+b)/2;if(inner(m)<w/100)a=m;else b=m;}
+  return (a+b)/2;
 }
 $$('.calc input').forEach(i=>i.addEventListener('input',calc));
 
