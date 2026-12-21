@@ -36,12 +36,12 @@ def p(v):
     return "*p* < 0.001" if v < 0.001 else "*p* = %.3f" % v
 
 
-def sl(d, unit="", dp=3):
+def sl(d, unit="", dp=3, per="year"):
     """Format a slope with its CI."""
     if not d or d.get("slope") is None:
         return "not estimable"
-    return "%.*f%s per year (95%% CI %.*f to %.*f; %s)" % (
-        dp, d["slope"], unit, dp, d["ci_lo"], dp, d["ci_hi"], p(d["p"]))
+    return "%.*f%s per %s (95%% CI %.*f to %.*f; %s)" % (
+        dp, d["slope"], unit, per, dp, d["ci_lo"], dp, d["ci_hi"], p(d["p"]))
 
 
 # --------------------------------------------------------------- AUTO blocks
@@ -59,14 +59,30 @@ def blocks(R):
         "registrations, and **%d preclinical comparisons** drawn from %d papers, %d compounds "
         "and %d distinct ALK targets (wild-type fusions and named resistance substitutions). "
         "Of the clinical rows, %d are randomised comparisons and %d carry an extractable hazard "
-        "ratio with a confidence interval; these contribute %s randomised patients. "
+        "ratio (%d with a confidence interval). The randomised rows total %s patients, counting "
+        "a trial once for each of its readouts. "
         "Provenance of the %d value-bearing rows is %s."
         % (R["generated"], c["clinical_rows"], c["clinical_trials_unique"],
            c["preclinical_rows"], c["preclinical_papers"], c["preclinical_drugs"],
            c["preclinical_targets"], c["clinical_randomised_rows"], c["clinical_with_loghr"],
+           c["clinical_with_loghr_ci"],
            "{:,}".format(c["clinical_patients_randomised"]), tot,
            "; ".join("%s *n* = %d (%.0f%%)" % (k.replace("_", " "), n, 100.0 * n / tot)
                      for k, n in sorted(v.items(), key=lambda kv: -kv[1]))))
+
+    dd = R.get("A_deduplication", {})
+    if dd:
+        B["data_summary"] += (
+            "\n\nOne trial can contribute a subgroup readout and several successive data cuts, "
+            "which are not independent of one another. The pooled trial-level regressions "
+            "therefore use **one readout per registration** - the latest analysis of the overall "
+            "population - reducing %d rows carrying a hazard ratio to **%d registrations**. "
+            "This excludes %d subgroup readout(s) (%s) and %d superseded data cut(s) (%s). "
+            "Every row remains in Table 1, and Figure 2D uses the successive cuts directly."
+            % (dd["rows_with_loghr"], dd["registrations_analysed"],
+               len(dd["subgroup_rows_excluded"]), "; ".join(dd["subgroup_rows_excluded"]) or "none",
+               len(dd["superseded_cuts_excluded"]),
+               "; ".join(dd["superseded_cuts_excluded"]) or "none"))
 
     adj = R.get("A_adjuvant_rows_excluded", {})
     es, cs = R["A_exp_pfs_vs_year"]["slope"], R["A_control_pfs_vs_year"]["slope"]
@@ -99,24 +115,37 @@ def blocks(R):
            sl(R["A_icorr_vs_year"], " percentage points", 2)))
 
     drift = R.get("B_within_trial_drift_test", {})
+    g3 = gen.get("3G", {})
+    thin = [g for g, d in gen.items() if d["k"] < 2]
+    if g3.get("k", 0) >= 2:
+        third = ("Only the third generation separates clearly (%.3f, *k* = %d)."
+                 % (g3.get("mean_HR", float("nan")), g3["k"]))
+    elif g3:
+        third = ("The third generation sits far below both (%.3f), but after deduplication that "
+                 "rests on a **single registration** (CROWN) and cannot be tested against the "
+                 "others. The earlier, larger apparent step was an artefact of counting three "
+                 "data cuts of that one trial as three studies."
+                 % g3.get("mean_HR", float("nan")))
+    else:
+        third = "No third-generation randomised hazard ratio is yet in the database."
     B["generation_step"] = (
-        "Grouping readouts by drug generation gives mean hazard ratios of %s. A Kruskal-Wallis "
-        "test across generations was %s (*H* = %s, %s). The pattern is a **step, not a ramp**, "
-        "and the step is not where the marketing narrative puts it: first- and second-generation "
-        "inhibitors have almost identical mean hazard ratios (%.3f and %.3f), because the "
-        "second-generation trials were run against crizotinib while the first-generation trials "
-        "were run against chemotherapy. Only the third generation separates clearly (%.3f).\n\n"
-        "Within trials reporting more than one data cut (*k* = %s), the median change in log "
-        "hazard ratio from the first to the last analysis was %s (Wilcoxon %s). A positive value "
-        "would indicate the classic decline effect, in which the initial estimate is the most "
-        "favourable one. %s"
+        "Grouping registrations by drug generation gives mean hazard ratios of %s. A "
+        "Kruskal-Wallis test across the generations with at least two independent registrations "
+        "was %s (*H* = %s, %s%s). First- and second-generation inhibitors have almost identical "
+        "mean hazard ratios (%.3f and %.3f), because the second-generation trials were run "
+        "against crizotinib while the first-generation trials were run against chemotherapy. %s"
+        "\n\nWithin trials reporting more than one data cut of the same population (*k* = %s), "
+        "the median change in log hazard ratio from the first to the last analysis was %s "
+        "(Wilcoxon %s). A positive value would indicate the classic decline effect, in which the "
+        "initial estimate is the most favourable one. %s"
         % (", ".join("%s **HR = %.3f** (*k* = %d)" % (g, d["mean_HR"], d["k"])
                      for g, d in gen.items()),
            "significant" if kw.get("p", 1) < 0.05 else "not significant",
            kw.get("H"), p(kw.get("p")),
+           (", with %s excluded as single-registration" % ", ".join(sorted(thin))) if thin else "",
            gen.get("1G", {}).get("mean_HR", float("nan")),
            gen.get("2G", {}).get("mean_HR", float("nan")),
-           gen.get("3G", {}).get("mean_HR", float("nan")),
+           third,
            drift.get("k_trials"), drift.get("median_delta_logHR"),
            p(drift.get("wilcoxon_p")),
            "On the present data the drift is slightly negative, that is, longer follow-up has so "
@@ -156,7 +185,7 @@ def blocks(R):
     B["small_study"] = (
         "Regressing the log hazard ratio on its standard error across randomised readouts "
         "(*k* = %s) gave a slope of %s. %s"
-        % (eg.get("n"), sl(eg, "", 2),
+        % (eg.get("n"), sl(eg, "", 2, per="unit of standard error"),
            "The negative slope means that less precise trials report larger benefits, the "
            "signature of a small-study effect; with this few trials it is suggestive rather than "
            "conclusive, and the funnel in Figure 4 should be read with that caution."
@@ -259,7 +288,7 @@ No value is recorded without a quotation. Values taken from the review are store
 
 ### 2.3 Effect-size metrics
 
-**Clinical.** The primary metric is the log hazard ratio for progression-free survival, logHR = ln(HR), with standard error (ln U - ln L) / 3.92 from the reported 95% confidence limits. Where a trial reports a different interval width this is flagged, since the divisor changes. Secondary metrics are median PFS in months in both arms, objective response rate, intracranial objective response rate and overall survival. Adjuvant trials report disease-free survival in resected disease and are excluded from time-to-event trends.
+**Clinical.** The primary metric is the log hazard ratio for progression-free survival, logHR = ln(HR), with standard error (ln U - ln L) / 2*z*, where *z* follows the interval width the trial reports (1.96 for 95%, 2.33 for the 98.02% interval in INSPIRE). Each result is dated by the year it was first published, not by a later report that repeats it; where that could not be established from the abstracts, the year of the latest report is used. Secondary metrics are median PFS in months in both arms, objective response rate, intracranial objective response rate and overall survival. Adjuvant trials report disease-free survival in resected disease and are excluded from time-to-event trends.
 
 **Preclinical.** The primary metric is IC50 in nanomolar, with the mutation fold-shift IC50(mutant) / IC50(wild-type) computed within paper and assay, never across papers. In vivo efficacy is recorded as percent tumour growth inhibition; note that definitions differ between papers, with some capping at 100% and others using a scale on which 200% denotes complete regression, and the two are not pooled without rescaling. Where a paper reports group means with standard errors, SD = SEM sqrt(N) and Hedges' *g* = *J* (m1 - m2) / s_pooled with *J* = 1 - 3 / (4(N1 + N2) - 1).
 
@@ -383,8 +412,11 @@ def main():
     B["abstract_results"] = " ".join([
         B["data_summary"].replace("**", ""),
         "The log hazard ratio showed %s." % sl(R["A_loghr_vs_year"]),
-        "Mean hazard ratios by generation were %s, differing across generations (%s)."
+        "Mean hazard ratios by generation were %s; the generations with at least two "
+        "registrations %s (%s)."
         % (", ".join("%s %.3f" % (g, d["mean_HR"]) for g, d in R["B_loghr_by_generation"].items()),
+           "differed" if R.get("B_kruskal_generation", {}).get("p", 1) < 0.05
+           else "did not differ significantly",
            p(R.get("B_kruskal_generation", {}).get("p"))),
         "Potency against G1202R improved by %s while potency against wild-type ALK did not (%s)."
         % (sl(R.get("E_g1202r_potency_vs_year", {}), " log10 units", 4),

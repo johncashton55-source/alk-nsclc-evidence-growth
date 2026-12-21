@@ -1,15 +1,33 @@
 {
  "generated": "2026-12-21",
+ "drug_name_canonicalisation": {
+  "Brigatinib": [
+   "AP26113 (brigatinib)"
+  ],
+  "Ensartinib": [
+   "X-396 (ensartinib)"
+  ],
+  "Lorlatinib": [
+   "PF-06463922 (lorlatinib)"
+  ],
+  "Neladalkib": [
+   "NVL-655 (neladalkib)"
+  ],
+  "Zotizalkib": [
+   "TPX-0131 (zotizalkib)"
+  ]
+ },
  "counts": {
   "clinical_rows": 66,
   "clinical_trials_unique": 52,
   "clinical_randomised_rows": 30,
   "clinical_patients_randomised": 8084,
   "clinical_with_loghr": 25,
+  "clinical_with_loghr_ci": 24,
   "preclinical_rows": 499,
   "preclinical_papers": 31,
   "preclinical_with_ic50": 456,
-  "preclinical_drugs": 20,
+  "preclinical_drugs": 15,
   "preclinical_targets": 78
  },
  "verification": {
@@ -27,116 +45,123 @@
   ],
   "reason": "endpoint is disease-free survival in resected disease, not PFS in advanced disease"
  },
+ "A_deduplication": {
+  "rows_with_loghr": 22,
+  "subgroup_rows_excluded": [
+   "ALEX (CNS subgroup)",
+   "PROFILE 1014 (intracranial)"
+  ],
+  "superseded_cuts_excluded": [
+   "ALEX (primary)",
+   "CROWN (5-year)",
+   "CROWN (primary)",
+   "Envonalkib phase 3 (primary)"
+  ],
+  "registrations_analysed": 16,
+  "note": "Fig. 1A, Fig. 2C, Fig. 4G and the meta-regression use one latest overall-population readout per registration. Table 1 lists every row, and Fig. 2D links successive cuts of one population."
+ },
  "A_loghr_vs_year": {
-  "n": 22,
-  "slope": -0.03046,
-  "intercept": 60.6345,
-  "se": 0.02217,
-  "t": -1.374,
-  "p": 0.18466,
-  "r2": 0.086,
-  "ci_lo": -0.07392,
-  "ci_hi": 0.01299
+  "n": 16,
+  "slope": -0.02519,
+  "intercept": 50.0336,
+  "se": 0.02405,
+  "t": -1.048,
+  "p": 0.31259,
+  "r2": 0.073,
+  "ci_lo": -0.07233,
+  "ci_hi": 0.02194
  },
  "A_loghr_vs_year_weighted": {
-  "n": 22,
-  "slope": -0.03047,
-  "intercept": 60.6995,
-  "se": 0.01917,
-  "t": -1.59,
-  "p": 0.12752,
-  "r2": 0.112,
-  "ci_lo": -0.06804,
-  "ci_hi": 0.00709
+  "n": 16,
+  "slope": -0.02209,
+  "intercept": 43.7808,
+  "se": 0.019,
+  "t": -1.162,
+  "p": 0.26456,
+  "r2": 0.088,
+  "ci_lo": -0.05933,
+  "ci_hi": 0.01516
  },
  "A_loghr_vs_year_spearman": {
-  "n": 22,
-  "rho": -0.338,
-  "p": 0.12339,
-  "ci_lo": -0.665,
-  "ci_hi": 0.097
+  "n": 16,
+  "rho": -0.373,
+  "p": 0.15501,
+  "ci_lo": -0.733,
+  "ci_hi": 0.151
  },
  "A_control_pfs_vs_year": {
   "n": 21,
-  "slope": 0.69596,
-  "intercept": -1397.0591,
-  "se": 0.22074,
-  "t": 3.153,
-  "p": 0.00524,
-  "r2": 0.343,
-  "ci_lo": 0.26331,
-  "ci_hi": 1.1286
+  "slope": 0.6382,
+  "intercept": -1280.1618,
+  "se": 0.20949,
+  "t": 3.046,
+  "p": 0.00664,
+  "r2": 0.328,
+  "ci_lo": 0.2276,
+  "ci_hi": 1.0488
  },
  "A_exp_pfs_vs_year": {
   "n": 42,
-  "slope": 1.26996,
-  "intercept": -2549.9203,
-  "se": 0.32858,
-  "t": 3.865,
-  "p": 0.0004,
-  "r2": 0.272,
-  "ci_lo": 0.62595,
-  "ci_hi": 1.91397
+  "slope": 1.22522,
+  "intercept": -2459.2357,
+  "se": 0.31969,
+  "t": 3.833,
+  "p": 0.00044,
+  "r2": 0.269,
+  "ci_lo": 0.59863,
+  "ci_hi": 1.85181
  },
  "A_orr_vs_year": {
   "n": 44,
-  "slope": 0.25069,
-  "intercept": -442.9556,
-  "se": 0.73641,
-  "t": 0.34,
-  "p": 0.73523,
-  "r2": 0.003,
-  "ci_lo": -1.19266,
-  "ci_hi": 1.69405
+  "slope": 0.10908,
+  "intercept": -156.8259,
+  "se": 0.70393,
+  "t": 0.155,
+  "p": 0.87759,
+  "r2": 0.001,
+  "ci_lo": -1.27063,
+  "ci_hi": 1.48879
  },
  "A_icorr_vs_year": {
   "n": 32,
-  "slope": 0.47949,
-  "intercept": -907.3041,
-  "se": 1.021,
-  "t": 0.47,
-  "p": 0.64201,
-  "r2": 0.007,
-  "ci_lo": -1.52166,
-  "ci_hi": 2.48064
+  "slope": 0.54607,
+  "intercept": -1041.7651,
+  "se": 1.04134,
+  "t": 0.524,
+  "p": 0.60386,
+  "r2": 0.009,
+  "ci_lo": -1.49495,
+  "ci_hi": 2.58709
  },
  "B_loghr_by_generation": {
   "1G": {
-   "k": 4,
-   "mean_logHR": -0.8342,
-   "mean_HR": 0.434,
-   "min_HR": 0.4,
+   "k": 3,
+   "mean_logHR": -0.8068,
+   "mean_HR": 0.446,
+   "min_HR": 0.402,
    "max_HR": 0.487
   },
   "2G": {
-   "k": 15,
-   "mean_logHR": -0.82,
-   "mean_HR": 0.44,
+   "k": 12,
+   "mean_logHR": -0.8228,
+   "mean_HR": 0.439,
    "min_HR": 0.2,
    "max_HR": 0.968
   },
   "3G": {
-   "k": 3,
-   "mean_logHR": -1.5315,
-   "mean_HR": 0.216,
+   "k": 1,
+   "mean_logHR": -1.6607,
+   "mean_HR": 0.19,
    "min_HR": 0.19,
-   "max_HR": 0.28
+   "max_HR": 0.19
   }
  },
  "B_kruskal_generation": {
-  "H": 7.027,
-  "p": 0.02979,
-  "groups": 3
+  "H": 0.021,
+  "p": 0.88523,
+  "groups": 2
  },
  "B_within_trial_drift": [
-  {
-   "trial": "PROFILE 1014 (intracranial)",
-   "first_year": 2016.0,
-   "last_year": 2018.0,
-   "first_HR": 0.4,
-   "last_HR": 0.454,
-   "delta_logHR": 0.1266
-  },
   {
    "trial": "ALEX (primary)",
    "first_year": 2017.0,
@@ -163,71 +188,71 @@
   }
  ],
  "B_within_trial_drift_test": {
-  "k_trials": 4,
-  "median_delta_logHR": -0.034,
-  "mean_delta_logHR": -0.0823,
-  "wilcoxon_p": 0.875,
+  "k_trials": 3,
+  "median_delta_logHR": -0.089,
+  "mean_delta_logHR": -0.1519,
+  "wilcoxon_p": 0.5,
   "interpretation": "positive delta = effect looks weaker at the later data cut"
  },
  "C_randomised_fraction_by_era": {
   "2010-2014": {
-   "k": 3,
-   "randomised_pct": 33.3,
-   "central_review_pct": 33.3,
-   "median_N": 347
+   "k": 5,
+   "randomised_pct": 40.0,
+   "central_review_pct": 40.0,
+   "median_N": 343
   },
   "2015-2018": {
-   "k": 18,
-   "randomised_pct": 38.9,
-   "central_review_pct": 50.0,
-   "median_N": 173
+   "k": 17,
+   "randomised_pct": 35.3,
+   "central_review_pct": 52.9,
+   "median_N": 207
   },
   "2019-2022": {
-   "k": 18,
-   "randomised_pct": 50.0,
-   "central_review_pct": 44.4,
-   "median_N": 181
+   "k": 20,
+   "randomised_pct": 45.0,
+   "central_review_pct": 50.0,
+   "median_N": 154
   },
   "2023-2027": {
-   "k": 25,
-   "randomised_pct": 48.0,
-   "central_review_pct": 52.0,
-   "median_N": 166
+   "k": 22,
+   "randomised_pct": 54.5,
+   "central_review_pct": 45.5,
+   "median_N": 192
   }
  },
  "C_trial_size_vs_year": {
   "n": 64,
-  "slope": -14.36575,
-  "intercept": 29249.1325,
-  "se": 5.48805,
-  "t": -2.618,
-  "p": 0.01111,
-  "r2": 0.1,
-  "ci_lo": -25.12232,
-  "ci_hi": -3.60917
+  "slope": -12.53473,
+  "intercept": 25545.2177,
+  "se": 5.32292,
+  "t": -2.355,
+  "p": 0.02171,
+  "r2": 0.082,
+  "ci_lo": -22.96767,
+  "ci_hi": -2.1018
  },
  "C_meta_regression_logHR": {
   "intercept": {
-   "beta": -2.0515,
-   "se": 1.6121,
-   "p": 0.2194
+   "beta": -3.6135,
+   "se": 2.2142,
+   "p": 0.1286
   },
   "year_since_2010": {
-   "beta": -0.0268,
-   "se": 0.0235,
-   "p": 0.2681
+   "beta": -0.0137,
+   "se": 0.0267,
+   "p": 0.6171
   },
   "central_review": {
-   "beta": 0.0024,
-   "se": 0.1739,
-   "p": 0.989
+   "beta": 0.0218,
+   "se": 0.2416,
+   "p": 0.9295
   },
   "log_N": {
-   "beta": 0.2555,
-   "se": 0.2825,
-   "p": 0.3777
+   "beta": 0.518,
+   "se": 0.4,
+   "p": 0.2197
   },
-  "k": 22
+  "k": 16
  },
  "E_rigor_vs_year_paper_level": {
   "n": 22,
@@ -247,22 +272,22 @@
   "sample_size_calc_pct": 4.5
  },
  "D_egger": {
-  "k": 21,
-  "intercept_bias": -5.4152,
-  "slope": 0.04282,
-  "p_slope": 0.9279,
+  "k": 16,
+  "intercept_bias": -4.9679,
+  "slope": -0.01659,
+  "p_slope": 0.97684,
   "note": "regression of logHR/SE on 1/SE; a non-zero intercept indicates asymmetry"
  },
  "D_loghr_vs_se": {
-  "n": 21,
-  "slope": -5.3,
-  "intercept": 0.0227,
-  "se": 2.60447,
-  "t": -2.035,
-  "p": 0.05605,
-  "r2": 0.179,
-  "ci_lo": -10.40475,
-  "ci_hi": -0.19525
+  "n": 16,
+  "slope": -5.71244,
+  "intercept": 0.1102,
+  "se": 3.16413,
+  "t": -1.805,
+  "p": 0.09256,
+  "r2": 0.189,
+  "ci_lo": -11.91414,
+  "ci_hi": 0.48925
  },
  "E_wt_potency_vs_year": {
   "n": 47,
@@ -301,15 +326,6 @@
    596.0
   ],
   [
-   "AP26113 (brigatinib)",
-   "2G",
-   23,
-   6.7,
-   237.0,
-   35.4,
-   null
-  ],
-  [
    "Alectinib",
    "2G",
    71,
@@ -321,10 +337,10 @@
   [
    "Brigatinib",
    "2G",
-   44,
-   12.0,
+   67,
+   11.5,
    172.15,
-   14.3,
+   15.0,
    746.65
   ],
   [
@@ -337,7 +353,7 @@
    1300.0
   ],
   [
-   "X-396 (ensartinib)",
+   "Ensartinib",
    "2G",
    1,
    15.0,
@@ -357,56 +373,29 @@
   [
    "Lorlatinib",
    "3G",
-   52,
-   0.8,
-   50.45,
-   63.1,
+   68,
+   1.2,
+   51.0,
+   42.5,
    894.5
-  ],
-  [
-   "PF-06463922 (lorlatinib)",
-   "3G",
-   16,
-   3.85,
-   165.0,
-   42.9,
-   null
-  ],
-  [
-   "NVL-655 (neladalkib)",
-   "4G",
-   6,
-   1.95,
-   0.9,
-   0.5,
-   1.8
   ],
   [
    "Neladalkib",
    "4G",
-   9,
-   null,
-   0.1,
-   null,
-   null
-  ],
-  [
-   "TPX-0131 (zotizalkib)",
-   "4G",
-   19,
-   0.4,
-   0.2,
+   15,
+   1.95,
    0.5,
-   0.45
+   0.3,
+   1.8
   ],
   [
    "Zotizalkib",
    "4G",
-   18,
-   7.1,
-   9.0,
-   1.3,
-   81.0
+   37,
+   0.4,
+   4.6,
+   11.5,
+   9.9
   ],
   [
    "Repotrectinib",

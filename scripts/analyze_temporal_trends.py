@@ -118,6 +118,17 @@ def table(name, header, rows, note=""):
     return rows
 
 
+def hr_ci(r):
+    """HR with its interval; missing bounds print as NR rather than None-None."""
+    h, lo, hi = r.get("Hr Pfs"), r.get("Hr Lo"), r.get("Hr Hi")
+    if h in (None, ""):
+        return "NR"
+    if lo in (None, "") or hi in (None, ""):
+        return "%s (NR)" % h
+    w = num(r.get("Ci Width")) or 95.0
+    return "%s (%s-%s)%s" % (h, lo, hi, "" if abs(w - 95.0) < 0.01 else " [%g%% CI]" % w)
+
+
 def fmt_p(p):
     if p is None:
         return "n/a"
@@ -129,7 +140,9 @@ wb = load_workbook(os.path.join(HERE, "ALK_Evidence_Database.xlsx"), data_only=T
 CLIN = read_sheet(wb, "Clinical_Trials")
 PRE = read_sheet(wb, "Preclinical_Studies")
 for r in CLIN:
-    r["_year"] = num(r.get("Year Readout"))
+    # Year Efficacy is filled where the recorded efficacy result was published before the row's
+    # latest report (PROFILE 1014, J-ALEX: the later paper is the final OS analysis).
+    r["_year"] = num(r.get("Year Efficacy")) or num(r.get("Year Readout"))
     # Log Hr / Se Log Hr are added by build_workbook.py. Rows that arrive by any other
     # route - notably an export from the curation app - carry only the raw HR and its
     # interval, so derive the transform here rather than silently dropping the row from
@@ -154,6 +167,45 @@ for r in CLIN:
     r["_orr"] = num(r.get("Orr Exp"))
     r["_pfs"] = num(r.get("Pfs Exp"))
     r["_icorr"] = num(r.get("Ic Orr Exp"))
+# Preclinical sources name the same compound by development code or by INN, so
+# "AP26113 (brigatinib)" and "Brigatinib" were being counted and plotted as two drugs.
+# Collapse to the INN. Codes with no INN (TAE684, X-376) are left alone.
+DRUG_ALIAS = {
+    "ap26113": "Brigatinib",
+    "pf-06463922": "Lorlatinib",
+    "nvl-655": "Neladalkib",
+    "tpx-0131": "Zotizalkib",
+    "x-396": "Ensartinib",
+}
+
+
+def canon_drug(name):
+    """AP26113 (brigatinib) -> Brigatinib; Brigatinib -> Brigatinib."""
+    if not name:
+        return name
+    t = str(name).strip()
+    code = t.split("(")[0].strip().lower()
+    if code in DRUG_ALIAS:
+        return DRUG_ALIAS[code]
+    if t.lower() in DRUG_ALIAS:
+        return DRUG_ALIAS[t.lower()]
+    # "CODE (inn)" with an INN we do not have in the map: prefer the INN
+    if "(" in t and t.endswith(")"):
+        inn = t[t.index("(") + 1:-1].strip()
+        if inn and " " not in inn and not any(ch.isdigit() for ch in inn):
+            return inn[0].upper() + inn[1:]
+    return t
+
+
+_alias_merged = {}
+for r in PRE:
+    _orig = r.get("Drug")
+    _c = canon_drug(_orig)
+    if _c != _orig:
+        _alias_merged.setdefault(_c, set()).add(str(_orig))
+    r["Drug"] = _c
+RES["drug_name_canonicalisation"] = {k: sorted(v) for k, v in sorted(_alias_merged.items())}
+
 for r in PRE:
     r["_year"] = num(r.get("Year"))
     r["_ic50"] = num(r.get("Ic50 Nm"))
@@ -167,6 +219,7 @@ RES["counts"] = {
     "clinical_patients_randomised": int(sum(r["_n"] for r in CLIN if r["_rand"] and r["_n"]
                                             and r.get("Year Readout"))),
     "clinical_with_loghr": sum(1 for r in CLIN if r["_loghr"] is not None),
+    "clinical_with_loghr_ci": sum(1 for r in CLIN if r["_loghr"] is not None and r["_se"]),
     "preclinical_rows": len(PRE),
     "preclinical_papers": len({r.get("Paper") for r in PRE}),
     "preclinical_with_ic50": sum(1 for r in PRE if r["_ic50"] is not None),
@@ -188,12 +241,52 @@ ADV = [r for r in CLIN if str(r.get("Line", "")).strip() != "Adjuvant"]
 RES["A_adjuvant_rows_excluded"] = {
     "k": len(ADJ), "trials": sorted({str(r.get("Trial") or "") for r in ADJ}),
     "reason": "endpoint is disease-free survival in resected disease, not PFS in advanced disease"}
-hr = [r for r in ADV if r["_loghr"] is not None and r["_year"]]
+# Several trials contribute both a subgroup readout (intracranial, CNS) and successive
+# data cuts of the same overall population. Pooling them treats one trial as several
+# independent studies and double-counts the largest trials, so trial-level regressions
+# use one row per registration: the latest readout of the overall population.
+SUBGROUP_MARKERS = ("intracranial", "cns subgroup", "cns-only", "(cns", "brain met")
+
+
+def is_subgroup(r):
+    t = str(r.get("Trial") or "").lower()
+    return any(m in t for m in SUBGROUP_MARKERS)
+
+
+def one_per_trial(rows):
+    """Keep the latest overall-population readout per registration."""
+    best = {}
+    for r in rows:
+        if is_subgroup(r):
+            continue
+        key = r.get("Nct") or str(r.get("Trial") or "").split("(")[0].strip()
+        cur = best.get(key)
+        if cur is None or (r["_year"] or 0) > (cur["_year"] or 0):
+            best[key] = r
+    return sorted(best.values(), key=lambda r: (r["_year"] or 0, str(r.get("Trial") or "")))
+
+
+hr_all = [r for r in ADV if r["_loghr"] is not None and r["_year"]]
+hr_overall = [r for r in hr_all if not is_subgroup(r)]   # all cuts, overall population
+hr = one_per_trial(hr_all)                               # one row per registration
+RES["A_deduplication"] = {
+    "rows_with_loghr": len(hr_all),
+    "subgroup_rows_excluded": sorted(str(r.get("Trial")) for r in hr_all if is_subgroup(r)),
+    "superseded_cuts_excluded": sorted(
+        str(r.get("Trial")) for r in hr_overall
+        if not any(x is r for x in hr)),
+    "registrations_analysed": len(hr),
+    "note": "Fig. 1A, Fig. 2C, Fig. 4G and the meta-regression use one latest "
+            "overall-population readout per registration. Table 1 lists every row, and "
+            "Fig. 2D links successive cuts of one population.",
+}
 RES["A_loghr_vs_year"] = ols([r["_year"] for r in hr], [r["_loghr"] for r in hr])
 wvals = [1 / (r["_se"] ** 2) if r["_se"] else 1.0 for r in hr]
 RES["A_loghr_vs_year_weighted"] = ols([r["_year"] for r in hr], [r["_loghr"] for r in hr], wvals)
 RES["A_loghr_vs_year_spearman"] = spearman([r["_year"] for r in hr], [r["_loghr"] for r in hr])
 
+# TO CHECK (Extraction_Queue #52): the PFS and response-rate trends below still count
+# repeat cuts and cohorts of one trial separately; only the HR analyses use one_per_trial.
 # control-arm drift: is the comparator improving too?
 ctrl = [r for r in ADV if r["_rand"] and num(r.get("Pfs Ctrl")) and r["_year"]]
 RES["A_control_pfs_vs_year"] = ols([r["_year"] for r in ctrl], [num(r.get("Pfs Ctrl")) for r in ctrl])
@@ -260,8 +353,10 @@ if len(groups) >= 2:
                                    "groups": len(groups)}
 
 # decline effect: within a trial, does the effect attenuate at later data cuts?
+# Successive cuts of the SAME population only: linking PROFILE 1014 (intracranial)
+# to PROFILE 1014 (ITT) drew a line between two different populations.
 bytrial = {}
-for r in hr:
+for r in hr_overall:
     bytrial.setdefault(r.get("Nct") or r.get("Trial"), []).append(r)
 deltas = []
 for k, v in bytrial.items():
@@ -285,7 +380,8 @@ if len(deltas) >= 3:
 
 fig, ax = plt.subplots(1, 2, figsize=(9.2, 3.6))
 gs = sorted(bygen)
-ax[0].boxplot([np.exp(bygen[g]) for g in gs], tick_labels=gs, widths=.55,
+ax[0].boxplot([np.exp(bygen[g]) for g in gs],
+              tick_labels=["%s\n(k=%d)" % (g, len(bygen[g])) for g in gs], widths=.55,
               medianprops={"color": "k"}, showfliers=False)
 for i, g in enumerate(gs, 1):
     y = np.exp(bygen[g])
@@ -299,12 +395,16 @@ ax[0].invert_yaxis()
 for d in deltas:
     ax[1].plot([d["first_year"], d["last_year"]], [d["first_HR"], d["last_HR"]],
                "-o", ms=4, lw=1, alpha=.8)
-    ax[1].annotate(d["trial"].split("(")[0].strip()[:14], (d["last_year"], d["last_HR"]),
+    ax[1].annotate(d["trial"].split("(")[0].strip()[:18], (d["last_year"], d["last_HR"]),
                    fontsize=6, xytext=(3, 0), textcoords="offset points", va="center")
 ax[1].set_xlabel("Year of data cut")
 ax[1].set_ylabel("Hazard ratio for PFS")
 ax[1].set_title("D. Same trial, successive data cuts")
 ax[1].invert_yaxis()
+if deltas:   # headroom for the trial labels drawn to the right of the last point
+    _x0 = min(d["first_year"] for d in deltas)
+    _x1 = max(d["last_year"] for d in deltas)
+    ax[1].set_xlim(_x0 - 0.6, _x1 + 3.4)
 fig.tight_layout()
 fig.savefig(os.path.join(FIG, "fig2_generation_decline.png"))
 plt.close(fig)
@@ -547,11 +647,15 @@ for i, L in enumerate(LAG):
     else:
         ax.scatter(2027, y, s=70, marker=">", color="#C44E52", zorder=3,
                    label="Awaiting clinical readout" if i == len(LAG) - 1 else None)
+# blank band above the top row, so the upper-left legend sits on empty canvas
+# instead of over the first capability (the lower right holds the 2026-27 degrader row)
+ax.set_ylim(0.4, len(LAG) + 2.0)
 ax.set_yticks(range(1, len(LAG) + 1))
 ax.set_yticklabels([L["capability"] for L in reversed(LAG)], fontsize=7.5)
 ax.set_xlabel("Year")
 ax.set_title("J. Where the signal emerges: preclinical capability to clinical readout")
-ax.legend(fontsize=7, loc="lower right")
+# upper left is empty: the 2026-2027 degrader markers sit at the lower right
+ax.legend(fontsize=7, loc="upper left")
 ax.grid(axis="x", alpha=.25)
 fig.tight_layout()
 fig.savefig(os.path.join(FIG, "fig6_signal_emergence.png"))
@@ -561,13 +665,15 @@ plt.close(fig)
 table("table1_clinical_randomised",
       ["Trial", "Generation", "Line", "N", "Assessor", "PFS exp (mo)", "PFS ctrl (mo)",
        "HR (95% CI)", "log HR", "SE", "Year", "Verification"],
-      [[r.get("Trial"), r["_gen"], r.get("Line"), r.get("N Total"), r.get("Assessor"),
-        r.get("Pfs Exp"), r.get("Pfs Ctrl"),
-        "%s (%s-%s)" % (r.get("Hr Pfs"), r.get("Hr Lo"), r.get("Hr Hi")),
-        r.get("Log Hr"), r.get("Se Log Hr"), r.get("Year Readout"), r.get("Verification")]
-       for r in sorted(hr, key=lambda x: (str(x["_gen"] or ""), x["_year"] or 0))],
-      "Randomised readouts with an extractable hazard ratio. Successive data cuts of one trial "
-      "appear as separate rows and are not independent.")
+      [[r.get("Trial") + (" [subgroup]" if is_subgroup(r) else ""),
+        r["_gen"], r.get("Line"), r.get("N Total"), r.get("Assessor"),
+        r.get("Pfs Exp"), r.get("Pfs Ctrl"), hr_ci(r),
+        r.get("Log Hr"), r.get("Se Log Hr"), int(r["_year"]), r.get("Verification")]
+       for r in sorted(hr_all, key=lambda x: (str(x["_gen"] or ""), x["_year"] or 0))],
+      "Every randomised readout with an extractable hazard ratio, including subgroup readouts "
+      "and successive data cuts of one trial, which are not independent of one another. NR, not "
+      "reported. Rows marked [subgroup] and all but the latest cut of each registration are "
+      "excluded from the pooled regressions in Figs 1A, 2C and 4G.")
 
 with io.open(os.path.join(HERE, "manuscript", "results_auto.json"), "w", encoding="utf-8") as fh:
     json.dump(RES, fh, indent=1, ensure_ascii=False)

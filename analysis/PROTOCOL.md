@@ -98,3 +98,29 @@ than resolved — if the three routes disagree, that is the finding.
   of figure 1 showed a DFS point on the PFS axis. Pre-specified only as "advanced disease";
   made explicit here. Changed the experimental PFS slope from 1.71 to 1.27 months/year and
   the comparator slope from 1.73 to 0.70.
+- **21 Dec 2026** — trial-level hazard-ratio analyses (figures 1A, 2C and 4G, the
+  Kruskal–Wallis test and the meta-regression) restricted to one readout per registration:
+  the latest analysis of the overall population. Subgroup readouts and superseded data cuts
+  stay in Table 1. Within-trial drift (figure 2D) uses successive overall-population cuts
+  only, which removes PROFILE 1014, whose earlier point was an intracranial subgroup.
+  Decided after the first results had been seen, because repeat cuts were being counted as
+  independent trials. Readouts fell from 22 to 16. The generation test changed from
+  p = 0.030 (three generations) to p = 0.885 (first against second only), because the third
+  generation is a single registration, CROWN, previously counted three times. The log HR
+  slope changed from -0.030 to -0.029 per year. The median PFS and response-rate trends are
+  not deduplicated.
+- **21 Dec 2026** — each row is dated by the year its recorded efficacy result was first
+  published, not by a later report that repeats it. Where PFS and response rate come from
+  different reports, the PFS year applies. The year is held in `Year Efficacy`;
+  `Year Readout` is kept unchanged. Decided after the results had been seen. Seven rows
+  changed, each checked against PubMed abstracts: PROFILE 1014 (2018 to 2014), J-ALEX (2022
+  to 2020), AF-001JP (2017 to 2013), NP28673 + NP28761 pooled (2020 to 2017), ALTA-2 (2023
+  to 2022), J-ALTA TKI-naive (2023 to 2022) and the ensartinib China phase 2 (2024 to 2020).
+  The log HR slope changed from -0.029 to -0.025 per year (p = 0.277 to 0.313), the
+  experimental PFS slope from 1.27 to 1.23 months/year and the comparator slope from 0.70
+  to 0.64.
+  Seven rows could not be settled from abstracts and keep `Year Readout`: PROFILE 1001
+  (registry), lorlatinib phase 2 EXP1 and EXP2-3A, brigatinib phase 1/2, J-ALTA
+  (TKI-pretreated) and both ALTA arms. Moving all seven to their most plausible alternative
+  year gives an experimental PFS slope of 1.40 months/year (p < 0.001) and leaves the
+  response-rate trends non-significant.
