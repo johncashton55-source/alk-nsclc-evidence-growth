@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALK Evidence Curation</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.mjs" type="module"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{
+  --ink:#16202e; --muted:#5d6b7f; --line:#dde3ec; --bg:#f6f8fb; --card:#fff;
+  --accent:#1f3864; --accent2:#2f6fb3;
+  --reg:#C6E0B4; --oa:#DDEBF7; --rev:#FFE699; --pdf:#F8CBAD;
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color:var(--ink);background:var(--bg)}
+header{background:var(--accent);color:#fff;padding:14px 22px;display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.2px}
+header .sub{font-size:12px;opacity:.8}
+header .stats{margin-left:auto;font-size:12px;opacity:.9}
+nav{display:flex;gap:2px;background:#27406e;padding:0 14px;flex-wrap:wrap}
+nav button{background:none;border:0;color:#cdd9ee;padding:10px 16px;font-size:13px;cursor:pointer;
+  border-bottom:3px solid transparent;font-weight:500}
+nav button:hover{color:#fff}
+nav button.on{color:#fff;border-bottom-color:#7fb0e8;background:rgba(255,255,255,.07)}
+main{padding:18px 22px 60px;max-width:1500px;margin:0 auto}
+.pane{display:none}.pane.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+.card h2{margin:0 0 4px;font-size:15px;color:var(--accent)}
+.card p.hint{margin:0 0 12px;color:var(--muted);font-size:12.5px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:3px}
+input,select,textarea{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);
+  border-radius:5px;background:#fff;color:var(--ink);width:100%}
+textarea{resize:vertical;min-height:62px;font-size:12.5px}
+button.btn{background:var(--accent2);color:#fff;border:0;border-radius:5px;padding:7px 14px;
+  font-size:13px;cursor:pointer;font-weight:500}
+button.btn:hover{background:#255a94}
+button.btn.ghost{background:#fff;color:var(--accent2);border:1px solid var(--accent2)}
+button.btn.warn{background:#b3432f}
+button.btn.sm{padding:3px 9px;font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:12px;background:#fff}
+th{background:var(--accent);color:#fff;text-align:left;padding:6px 8px;position:sticky;top:0;font-weight:600;
+  white-space:nowrap;z-index:2}
+td{border-bottom:1px solid var(--line);padding:5px 8px;vertical-align:top}
+tr:hover td{background:#f2f7fd}
+.scroll{max-height:66vh;overflow:auto;border:1px solid var(--line);border-radius:6px}
+.pill{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11px;white-space:nowrap}
+.v-Verified_Registry{background:var(--reg)}.v-Extracted_OpenAccess{background:var(--oa)}
+.v-Verified_From_Review{background:var(--rev)}.v-Needs_PDF_Verification{background:var(--pdf)}
+.v-User_Entered{background:#e5d9f2}
+.prio1{border-left:4px solid #b3432f}.prio2{border-left:4px solid #d98c2b}.prio3{border-left:4px solid #8aa0bd}
+.grid{display:grid;gap:10px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.drop{border:2px dashed #9fb6d4;border-radius:10px;padding:34px;text-align:center;color:var(--muted);
+  background:#fbfdff;cursor:pointer}
+.drop.over{background:#e8f1fb;border-color:var(--accent2)}
+#pdftext{white-space:pre-wrap;font:12px/1.55 ui-monospace,Consolas,monospace;max-height:50vh;overflow:auto;
+  background:#fcfdff;border:1px solid var(--line);border-radius:6px;padding:10px}
+mark{background:#ffe9a8}
+.calc{background:#f8fafd;border:1px solid var(--line);border-radius:6px;padding:11px}
+.calc h3{margin:0 0 7px;font-size:12.5px;color:var(--accent)}
+.out{font:13px ui-monospace,Consolas,monospace;background:#fff;border:1px solid var(--line);
+  border-radius:4px;padding:6px 8px;margin-top:7px;min-height:30px}
+.note{background:#fff8e6;border:1px solid #f0d89a;border-radius:6px;padding:10px 12px;font-size:12.5px;margin-bottom:12px}
+.danger{background:#fdeceb;border-color:#f1b6b0}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--accent);color:#fff;padding:10px 16px;
+  border-radius:6px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.22);opacity:0;transition:.25s;z-index:50}
+.toast.on{opacity:1}
+a{color:var(--accent2)}
+.links a{margin-right:9px;font-size:11.5px;white-space:nowrap}
+.kv{font-size:12px;color:var(--muted)}
+.counts span{display:inline-block;margin-right:14px}
+.quote{font-size:11.5px;color:#444;max-width:420px}
+</style>
+</head>
+<body>
+<header>
+  <h1>ALK&#8209;positive NSCLC &mdash; Evidence Growth Curation</h1>
+  <span class="sub">Preclinical &harr; clinical temporal database</span>
+  <span class="stats" id="headStats"></span>
+</header>
+<nav>
+  <button class="on" data-pane="queue">1. Queue &amp; paper finder</button>
+  <button data-pane="extract">2. PDF extractor</button>
+  <button data-pane="db">3. Database</button>
+  <button data-pane="export">4. Export &amp; sync</button>
+  <button data-pane="help">Help</button>
+</nav>
+<main>
+
+<!-- ============================================================ QUEUE -->
+<section class="pane on" id="pane-queue">
+  <div class="card">
+    <h2>Actionable extraction queue</h2>
+    <p class="hint">Everything the automated search could not verify, ranked. Open the paper, pull the PDF,
+      then go to the extractor. Status is saved in this browser.</p>
+    <div class="row" style="margin-bottom:10px">
+      <div style="flex:2;min-width:220px"><label>Filter</label><input id="qFilter" placeholder="trial, drug, author&hellip;"></div>
+      <div style="flex:1;min-width:130px"><label>Priority</label><select id="qPrio"><option value="">All</option><option>1</option><option>2</option><option>3</option></select></div>
+      <div style="flex:1;min-width:150px"><label>Type</label><select id="qType"><option value="">All</option></select></div>
+      <div style="flex:1;min-width:150px"><label>Status</label><select id="qStatus"><option value="">All</option><option>Not started</option><option>In progress</option><option>Done</option><option>Unobtainable</option></select></div>
+    </div>
+    <div class="counts kv" id="qCounts"></div>
+    <div class="scroll"><table id="qTable"><thead><tr>
+      <th>#</th><th>Pri</th><th>Type</th><th>Item</th><th>Why it matters</th><th>Fields missing</th><th>Find it</th><th>Status</th>
+    </tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<!-- ========================================================== EXTRACT -->
+<section class="pane" id="pane-extract">
+  <div class="note"><strong>Your PDFs never leave this machine.</strong> They are parsed in the browser by PDF.js.
+    Nothing is uploaded unless you deliberately turn on the optional AI assist below and supply your own API key.</div>
+  <div class="card">
+    <h2>Drop a PDF</h2>
+    <p class="hint">Then search the text for the numbers you need, select a sentence, and capture it as the
+      source quotation for a row.</p>
+    <div class="drop" id="drop">Drop a PDF here, or click to choose &mdash; <span class="kv">also accepts .txt</span>
+      <input type="file" id="file" accept=".pdf,.txt" hidden></div>
+    <div class="row" style="margin-top:12px">
+      <div style="flex:2;min-width:220px"><label>Search the extracted text</label>
+        <input id="find" placeholder="hazard ratio, IC50, median PFS, randomi&hellip;"></div>
+      <div><label>&nbsp;</label><button class="btn ghost" id="findPreset1">Find HR / CI</button></div>
+      <div><label>&nbsp;</label><button class="btn ghost" id="findPreset2">Find IC50</button></div>
+      <div><label>&nbsp;</label><button class="btn ghost" id="findPreset3">Find rigor wording</button></div>
+      <div><label>&nbsp;</label><button class="btn" id="capture">Capture selection as quote</button></div>
+    </div>
+    <div id="pdfmeta" class="kv" style="margin:8px 0"></div>
+    <div id="pdftext">No document loaded.</div>
+  </div>
+
+  <div class="card">
+    <h2>Calculators</h2>
+    <div class="grid g4">
+      <div class="calc"><h3>SEM &rarr; SD</h3>
+        <label>SEM</label><input id="c_sem" type="number" step="any">
+        <label>N</label><input id="c_semn" type="number" step="any">
+        <div class="out" id="o_sem">SD = SEM &times; &radic;N</div></div>
+      <div class="calc"><h3>IC50 fold&#8209;shift</h3>
+        <label>IC50 mutant (nM)</label><input id="c_fm" type="number" step="any">
+        <label>IC50 wild&#8209;type (nM)</label><input id="c_fw" type="number" step="any">
+        <div class="out" id="o_fold">fold = mutant / wild&#8209;type</div></div>
+      <div class="calc"><h3>Hedges' <em>g</em></h3>
+        <div class="grid g2">
+          <div><label>Mean 1</label><input id="c_m1" type="number" step="any"></div>
+          <div><label>Mean 2</label><input id="c_m2" type="number" step="any"></div>
+          <div><label>SD 1</label><input id="c_s1" type="number" step="any"></div>
+          <div><label>SD 2</label><input id="c_s2" type="number" step="any"></div>
+          <div><label>N 1</label><input id="c_n1" type="number" step="any"></div>
+          <div><label>N 2</label><input id="c_n2" type="number" step="any"></div>
+        </div>
+        <div class="out" id="o_g">g = J &times; (m1 &minus; m2) / s<sub>pooled</sub></div></div>
+      <div class="calc"><h3>log hazard ratio</h3>
+        <label>HR</label><input id="c_hr" type="number" step="any">
+        <label>Lower CI</label><input id="c_lo" type="number" step="any">
+        <label>Upper CI</label><input id="c_hi" type="number" step="any">
+        <label>CI width (%)</label><input id="c_ciw" type="number" step="any" value="95">
+        <div class="out" id="o_hr">logHR = ln(HR); SE = (lnU &minus; lnL) / z</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Build a row</h2>
+    <p class="hint">Fields match the workbook columns. The quotation is required &mdash; a value without its
+      source sentence does not go into the database.</p>
+    <div class="row" style="margin-bottom:10px">
+      <div style="min-width:180px"><label>Row type</label>
+        <select id="rowType"><option value="clinical">Clinical trial readout</option>
+          <option value="preclinical">Preclinical comparison</option></select></div>
+      <div style="min-width:220px"><label>Verification status</label>
+        <select id="rowVer">
+          <option>Needs_PDF_Verification</option><option selected>User_Entered</option>
+          <option>Extracted_OpenAccess</option><option>Verified_Registry</option>
+          <option>Verified_From_Review</option></select></div>
+      <div style="min-width:200px"><label>Queue item this answers</label><select id="rowQueue"><option value="">(none)</option></select></div>
+    </div>
+    <div id="formFields" class="grid g3"></div>
+    <div style="margin-top:10px"><label>Source quotation (required)</label>
+      <textarea id="rowQuote" placeholder="Paste or capture the exact sentence the numbers come from"></textarea></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="addRow">Add row to database</button>
+      <button class="btn ghost" id="clearForm">Clear</button>
+      <span class="kv" id="formMsg"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Optional AI assist</h2>
+    <div class="note danger"><strong>Read before using.</strong> This sends the selected page text to the Anthropic API
+      from your browser. Your key is held in this tab's memory only (sessionStorage), never written to disk and never
+      committed, but a key pasted into any web page is a key you should treat as exposed &mdash; use a scoped key and
+      revoke it afterwards. Everything in this tool works without it. Do not use it on text from an unpublished or
+      confidential document.</div>
+    <div class="row">
+      <div style="flex:2;min-width:260px"><label>Anthropic API key (session only)</label>
+        <input id="apiKey" type="password" placeholder="sk-ant-&hellip;"></div>
+      <div><label>&nbsp;</label><button class="btn ghost" id="aiSuggest">Suggest field values from selection</button></div>
+      <div><label>&nbsp;</label><button class="btn ghost" id="aiForget">Forget key</button></div>
+    </div>
+    <div class="out" id="aiOut" style="margin-top:10px">No request made.</div>
+  </div>
+</section>
+
+<!-- =============================================================== DB -->
+<section class="pane" id="pane-db">
+  <div class="card">
+    <h2>Cumulative database</h2>
+    <p class="hint">Seeded rows plus everything you add. Edits are kept in this browser until you export.</p>
+    <div class="row" style="margin-bottom:10px">
+      <div style="min-width:190px"><label>Table</label><select id="dbTable">
+        <option value="clinical">Clinical trials</option><option value="preclinical">Preclinical studies</option></select></div>
+      <div style="flex:2;min-width:220px"><label>Filter</label><input id="dbFilter" placeholder="trial, drug, mutation&hellip;"></div>
+      <div style="min-width:200px"><label>Verification</label><select id="dbVer"><option value="">All</option></select></div>
+      <div><label>&nbsp;</label><button class="btn ghost" id="dbOnlyMine">Show only my rows</button></div>
+    </div>
+    <div class="counts kv" id="dbCounts"></div>
+    <div class="scroll"><table id="dbT"><thead></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<!-- =========================================================== EXPORT -->
+<section class="pane" id="pane-export">
+  <div class="card">
+    <h2>Export back to the Desktop project folder</h2>
+    <p class="hint">Save the workbook into
+      <code>Desktop\ALK_NSCLC_Evidence_Growth\</code>, overwriting <code>ALK_Evidence_Database.xlsx</code>,
+      then run the manuscript build. The draft, figures and tables regenerate from whatever is in the workbook.</p>
+    <div class="row">
+      <button class="btn" id="expXlsx">Download ALK_Evidence_Database.xlsx</button>
+      <button class="btn ghost" id="expClin">Clinical CSV</button>
+      <button class="btn ghost" id="expPre">Preclinical CSV</button>
+      <button class="btn ghost" id="expJson">Full JSON backup</button>
+    </div>
+    <div style="margin-top:14px">
+      <label>Then, in the project folder:</label>
+      <div class="out">PYTHONPATH=scripts/lib python scripts/build_manuscript.py</div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Restore or merge</h2>
+    <p class="hint">Load a JSON backup exported earlier, on this or another machine.</p>
+    <div class="row">
+      <input type="file" id="impFile" accept=".json" style="max-width:340px">
+      <button class="btn ghost" id="impMerge">Merge into current</button>
+      <button class="btn warn" id="impReplace">Replace current</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Reset</h2>
+    <p class="hint">Discards your local additions and edits and reloads the seeded database.</p>
+    <button class="btn warn" id="resetAll">Reset to seeded data</button>
+  </div>
+</section>
+
+<!-- ============================================================= HELP -->
+<section class="pane" id="pane-help">
+  <div class="card">
+    <h2>How this fits together</h2>
+    <ol>
+      <li><strong>Queue</strong> lists what is unverified, worst first. Open the paper from the links.</li>
+      <li><strong>Extractor</strong> reads your PDF in the browser. Search it, select the sentence with the
+        number, capture it, fill the fields, add the row.</li>
+      <li><strong>Database</strong> accumulates seeded and new rows in this browser.</li>
+      <li><strong>Export</strong> writes the workbook back to the project folder;
+        <code>build_manuscript.py</code> regenerates the analysis, figures and Word draft.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>Verification statuses</h2>
+    <p><span class="pill v-Verified_Registry">Verified_Registry</span> posted ClinicalTrials.gov results.
+       <span class="pill v-Extracted_OpenAccess">Extracted_OpenAccess</span> abstract or open-access full text.
+       <span class="pill v-Verified_From_Review">Verified_From_Review</span> from the 2025 review only, unchecked.
+       <span class="pill v-Needs_PDF_Verification">Needs_PDF_Verification</span> not obtainable without the PDF.
+       <span class="pill v-User_Entered">User_Entered</span> added here from a PDF you supplied.</p>
+    <p class="kv">Keep these distinct. The whole point of the column is that estimates never silently mix with
+      verified primary numbers.</p>
+  </div>
+  <div class="card">
+    <h2>Conversions used</h2>
+    <ul class="kv">
+      <li>SD = SEM &times; &radic;N</li>
+      <li>Hedges' <em>g</em> = J &times; (m1 &minus; m2) / s<sub>pooled</sub>, J = 1 &minus; 3 / (4(N1+N2) &minus; 1)</li>
+      <li>logHR = ln(HR), SE = (ln U &minus; ln L) / 3.92 for a 95% interval</li>
+      <li>IC50 fold&#8209;shift = IC50(mutant) / IC50(wild&#8209;type), within one paper and assay only</li>
+    </ul>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import * as pdfjs from 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.mjs';
+pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.mjs';
+window.__pdfjs = pdfjs;
+</script>
+<script>
+const KEY='alk_evidence_db_v1';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let SEED={clinical:[],preclinical:[],queue:[]}, DB={clinical:[],preclinical:[],queueStatus:{}};
+let PDFTEXT='', PDFNAME='';
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200);}
+function save(){localStorage.setItem(KEY,JSON.stringify(DB));}
+function load(){try{const r=localStorage.getItem(KEY);if(r)DB=Object.assign(DB,JSON.parse(r));}catch(e){}}
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ------------------------------------------------------------- bootstrap
+async function boot(){
+  load();
+  const [c,p,q]=await Promise.all(['clinical','preclinical','queue'].map(
+    n=>fetch('data/'+n+'.json').then(r=>r.json()).catch(()=>[])));
+  SEED={clinical:c,preclinical:p,queue:q};
+  renderQueue(); buildForm(); renderDB(); stats();
+}
+const all=t=>SEED[t].concat(DB[t]);
+function stats(){
+  const n=all('clinical').length, m=all('preclinical').length,
+        mine=DB.clinical.length+DB.preclinical.length,
+        left=SEED.queue.filter(r=>(DB.queueStatus[r.Rank]||r.Status)!=='Done').length;
+  $('#headStats').innerHTML=`${n} clinical &middot; ${m} preclinical &middot; ${mine} added by you &middot; ${left} queue items open`;
+}
+
+// ----------------------------------------------------------------- queue
+function links(s){
+  if(!s)return '';
+  return String(s).split(/\s+/).filter(u=>u.startsWith('http')).map(u=>{
+    const lbl=u.includes('pubmed')?'PubMed':u.includes('clinicaltrials')?'CT.gov':'Link';
+    return `<a href="${esc(u)}" target="_blank" rel="noopener">${lbl}</a>`;}).join('');
+}
+function scholar(t){
+  return `<a href="https://scholar.google.com/scholar?q=${encodeURIComponent(t)}" target="_blank" rel="noopener">Scholar</a>`;
+}
+function renderQueue(){
+  const types=[...new Set(SEED.queue.map(r=>r.Type))].sort();
+  const sel=$('#qType'); if(sel.options.length<2) types.forEach(t=>sel.add(new Option(t,t)));
+  const f=$('#qFilter').value.toLowerCase(), pr=$('#qPrio').value, ty=$('#qType').value, st=$('#qStatus').value;
+  const rows=SEED.queue.filter(r=>{
+    const cur=DB.queueStatus[r.Rank]||r.Status||'Not started';
+    if(pr&&String(r.Priority)!==pr)return false;
+    if(ty&&r.Type!==ty)return false;
+    if(st&&cur!==st)return false;
+    if(f&&!JSON.stringify(r).toLowerCase().includes(f))return false;
+    return true;});
+  $('#qTable tbody').innerHTML=rows.map(r=>{
+    const cur=DB.queueStatus[r.Rank]||r.Status||'Not started';
+    return `<tr class="prio${r.Priority}">
+      <td>${esc(r.Rank)}</td><td>${esc(r.Priority)}</td><td>${esc(r.Type)}</td>
+      <td><strong>${esc(r.Item)}</strong></td>
+      <td class="quote">${esc(r['Why It Matters'])}</td>
+      <td class="quote">${esc(r['Exact Fields Missing'])}</td>
+      <td class="links">${links(r.Links)}${scholar(r.Item)}</td>
+      <td><select data-rank="${esc(r.Rank)}" class="qSt">
+        ${['Not started','In progress','Done','Unobtainable'].map(o=>
+          `<option${o===cur?' selected':''}>${o}</option>`).join('')}</select></td></tr>`;}).join('');
+  $$('.qSt').forEach(s=>s.onchange=e=>{
+    DB.queueStatus[e.target.dataset.rank]=e.target.value; save(); stats(); renderQueue();});
+  const open=SEED.queue.filter(r=>(DB.queueStatus[r.Rank]||r.Status)!=='Done').length;
+  $('#qCounts').innerHTML=`<span>Showing <strong>${rows.length}</strong> of ${SEED.queue.length}</span>
+    <span>Open: <strong>${open}</strong></span>
+    <span>Priority 1 open: <strong>${SEED.queue.filter(r=>r.Priority==1&&(DB.queueStatus[r.Rank]||r.Status)!=='Done').length}</strong></span>`;
+  const rq=$('#rowQueue');
+  if(rq.options.length<2) SEED.queue.forEach(r=>rq.add(new Option(`#${r.Rank} ${String(r.Item).slice(0,60)}`,r.Rank)));
+}
+['qFilter','qPrio','qType','qStatus'].forEach(id=>$('#'+id).addEventListener('input',renderQueue));
+
+// --------------------------------------------------------------- PDF in
+const drop=$('#drop');
+drop.onclick=()=>$('#file').click();
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over');};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files[0])readFile(e.dataTransfer.files[0]);};
+$('#file').onchange=e=>{if(e.target.files[0])readFile(e.target.files[0]);};
+
+async function readFile(f){
+  PDFNAME=f.name;
+  $('#pdfmeta').textContent='Reading '+f.name+' \u2026';
+  if(f.name.toLowerCase().endsWith('.txt')){
+    PDFTEXT=await f.text();
+    $('#pdfmeta').textContent=`${f.name} \u2014 ${PDFTEXT.length.toLocaleString()} characters`;
+    showText(); return;
+  }
+  try{
+    const buf=await f.arrayBuffer();
+    const pdf=await window.__pdfjs.getDocument({data:buf}).promise;
+    let out=[];
+    for(let i=1;i<=pdf.numPages;i++){
+      const page=await pdf.getPage(i);
+      const tc=await page.getTextContent();
+      let last=null,line=[],lines=[];
+      tc.items.forEach(it=>{
+        const y=it.transform[5];
+        if(last!==null&&Math.abs(y-last)>3){lines.push(line.join(''));line=[];}
+        line.push(it.str+(it.hasEOL?' ':''));last=y;});
+      lines.push(line.join(''));
+      out.push(`\n===== page ${i} =====\n`+lines.join('\n'));
+    }
+    PDFTEXT=out.join('\n');
+    $('#pdfmeta').textContent=`${f.name} \u2014 ${pdf.numPages} pages, ${PDFTEXT.length.toLocaleString()} characters extracted in your browser`;
+    showText();
+  }catch(err){
+    $('#pdfmeta').textContent='Could not read that file: '+err.message;
+  }
+}
+function showText(){
+  const q=$('#find').value.trim();
+  let html=esc(PDFTEXT);
+  if(q){
+    try{
+      const re=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+')+')','gi');
+      html=html.replace(re,'<mark>$1</mark>');
+    }catch(e){}
+  }
+  $('#pdftext').innerHTML=html||'No text extracted. The PDF may be a scan \u2014 OCR it first.';
+  const n=(html.match(/<mark>/g)||[]).length;
+  if(q)$('#pdfmeta').textContent=$('#pdfmeta').textContent.replace(/ \u2014 \d+ matches.*$/,'')+` \u2014 ${n} matches`;
+}
+$('#find').addEventListener('input',showText);
+const PRE={findPreset1:'hazard ratio',findPreset2:'IC50',findPreset3:'randomi'};
+Object.keys(PRE).forEach(k=>$('#'+k).onclick=()=>{$('#find').value=PRE[k];showText();});
+$('#capture').onclick=()=>{
+  const s=String(window.getSelection()).trim();
+  if(!s){toast('Select some text in the document first');return;}
+  $('#rowQuote').value=(s.replace(/\s+/g,' ')+(PDFNAME?`  [${PDFNAME}]`:''));
+  toast('Captured as quotation');
+};
+
+// ----------------------------------------------------------- calculators
+const nv=id=>parseFloat($('#'+id).value);
+function calc(){
+  const sem=nv('c_sem'),sn=nv('c_semn');
+  $('#o_sem').textContent=(isFinite(sem)&&isFinite(sn)&&sn>0)?
+    `SD = ${(sem*Math.sqrt(sn)).toPrecision(6)}`:'SD = SEM \u00d7 \u221aN';
+  const fm=nv('c_fm'),fw=nv('c_fw');
+  $('#o_fold').textContent=(isFinite(fm)&&isFinite(fw)&&fw>0)?
+    `fold-shift = ${(fm/fw).toPrecision(4)}\u00d7`:'fold = mutant / wild-type';
+  const m1=nv('c_m1'),m2=nv('c_m2'),s1=nv('c_s1'),s2=nv('c_s2'),n1=nv('c_n1'),n2=nv('c_n2');
+  if([m1,m2,s1,s2,n1,n2].every(isFinite)&&n1>1&&n2>1){
+    const sp=Math.sqrt(((n1-1)*s1*s1+(n2-1)*s2*s2)/(n1+n2-2));
+    const d=(m1-m2)/sp, J=1-3/(4*(n1+n2)-9), g=J*d;
+    const vg=(n1+n2)/(n1*n2)+g*g/(2*(n1+n2-2));
+    $('#o_g').textContent=`d = ${d.toFixed(4)}   J = ${J.toFixed(4)}   g = ${g.toFixed(4)}   SE(g) = ${Math.sqrt(vg).toFixed(4)}`;
+  } else $('#o_g').innerHTML='g = J \u00d7 (m1 \u2212 m2) / s<sub>pooled</sub>';
+  const hr=nv('c_hr'),lo=nv('c_lo'),hi=nv('c_hi'),w=nv('c_ciw')||95;
+  const z={90:1.645,95:1.96,98:2.326,98.02:2.33,99:2.576}[w]||1.96;
+  if(isFinite(hr)&&hr>0){
+    let s=`logHR = ${Math.log(hr).toFixed(4)}`;
+    if(isFinite(lo)&&isFinite(hi)&&lo>0&&hi>0)
+      s+=`   SE = ${((Math.log(hi)-Math.log(lo))/(2*z)).toFixed(4)}   (z = ${z}, ${w}% CI)`;
+    $('#o_hr').textContent=s;
+  } else $('#o_hr').textContent='logHR = ln(HR); SE = (lnU \u2212 lnL) / z';
+}
+$$('.calc input').forEach(i=>i.addEventListener('input',calc));
+
+// ------------------------------------------------------------- row form
+const FIELDS={
+ clinical:[['trial','Trial name and data cut'],['nct','NCT number'],['drug','Drug'],
+   ['comparator','Comparator'],['generation','Generation (1G/2G/3G/4G)'],['line','Line'],
+   ['setting','Setting'],['phase','Phase'],['randomised','Randomised (Yes/No)'],
+   ['masking','Masking'],['assessor','Assessor (BICR/Investigator)'],['n_total','N total'],
+   ['n_exp','N experimental'],['n_ctrl','N comparator'],['orr_exp','ORR experimental (%)'],
+   ['orr_ctrl','ORR comparator (%)'],['pfs_exp','Median PFS experimental (mo)'],
+   ['pfs_ctrl','Median PFS comparator (mo)'],['hr_pfs','HR for PFS'],['hr_lo','HR lower CI'],
+   ['hr_hi','HR upper CI'],['ic_orr_exp','Intracranial ORR exp (%)'],['ic_orr_ctrl','Intracranial ORR ctrl (%)'],
+   ['os_exp','Median OS exp'],['os_ctrl','Median OS ctrl'],['hr_os','HR for OS'],
+   ['year_readout','Year of readout'],['pmid','PMID'],['doi','DOI'],['source','Source description']],
+ preclinical:[['paper','Paper title'],['first_author','First author'],['year','Year'],
+   ['pmid','PMID'],['drug','Drug'],['drug_generation','Generation'],['assay','Assay'],
+   ['model','Model / cell system'],['target','Target (WT or mutation)'],['ic50_nM','IC50 (nM)'],
+   ['fold_vs_wt','Fold vs wild-type'],['comparator_drug','Comparator drug'],
+   ['comparator_ic50_nM','Comparator IC50 (nM)'],['tgi_pct','TGI (%)'],['in_vivo_model','In vivo model'],
+   ['kp_uu','Kp,uu / brain penetration'],['trk_selectivity','TRK selectivity'],
+   ['randomisation','Randomisation'],['blinding','Blinding'],['n_per_group','N per group'],
+   ['sample_size_calc','Sample-size calculation'],['replicates','Replicates'],['rigor_score','Rigor score 0-4']]};
+function buildForm(){
+  const t=$('#rowType').value;
+  $('#formFields').innerHTML=FIELDS[t].map(([k,l])=>
+    `<div><label>${esc(l)}</label><input data-k="${k}" class="ff"></div>`).join('');
+}
+$('#rowType').onchange=()=>{buildForm();};
+$('#clearForm').onclick=()=>{buildForm();$('#rowQuote').value='';$('#formMsg').textContent='';};
+// Must match Python's "field".replace("_"," ").title(), which is how the workbook
+// headers are generated: first letter up, the rest lowered. ic50_nM -> "Ic50 Nm".
+const TITLE=s=>s.split('_').map(w=>w?w[0].toUpperCase()+w.slice(1).toLowerCase():w).join(' ');
+$('#addRow').onclick=()=>{
+  const t=$('#rowType').value;
+  if(!$('#rowQuote').value.trim()){$('#formMsg').textContent='A source quotation is required.';return;}
+  const row={};
+  $$('.ff').forEach(i=>{if(i.value.trim())row[TITLE(i.dataset.k)]=i.value.trim();});
+  if(!Object.keys(row).length){$('#formMsg').textContent='Fill at least one field.';return;}
+  row.Verification=$('#rowVer').value;
+  row.Quote=$('#rowQuote').value.trim();
+  row.Row='user-'+(Date.now()%1e7);
+  if($('#rowQueue').value)row['Queue Item']=$('#rowQueue').value;
+  DB[t].push(row); save(); renderDB(); stats();
+  $('#formMsg').textContent='Added. '+DB[t].length+' row(s) added by you in this table.';
+  toast('Row added');
+};
+
+// ---------------------------------------------------------------- the DB
+let onlyMine=false;
+$('#dbOnlyMine').onclick=e=>{onlyMine=!onlyMine;e.target.textContent=onlyMine?'Show all rows':'Show only my rows';renderDB();};
+['dbTable','dbFilter','dbVer'].forEach(id=>$('#'+id).addEventListener('input',renderDB));
+function renderDB(){
+  const t=$('#dbTable').value;
+  const seeded=SEED[t].map((r,i)=>({r,mine:false,i})), mine=DB[t].map((r,i)=>({r,mine:true,i}));
+  let rows=onlyMine?mine:seeded.concat(mine);
+  const vers=[...new Set(all(t).map(r=>r.Verification).filter(Boolean))].sort();
+  const vs=$('#dbVer'); const cur=vs.value;
+  vs.innerHTML='<option value="">All</option>'+vers.map(v=>`<option${v===cur?' selected':''}>${v}</option>`).join('');
+  const f=$('#dbFilter').value.toLowerCase(), vf=vs.value;
+  rows=rows.filter(o=>(!vf||o.r.Verification===vf)&&(!f||JSON.stringify(o.r).toLowerCase().includes(f)));
+  const cols=t==='clinical'
+    ?['Trial','Drug','Generation','Line','N Total','Pfs Exp','Hr Pfs','Ic Orr Exp','Year Readout','Verification','Quote']
+    :['First Author','Year','Drug','Assay','Target','Ic50 Nm','Fold Vs Wt','Tgi Pct','Rigor Score','Verification','Quote'];
+  $('#dbT thead').innerHTML='<tr>'+cols.map(c=>`<th>${esc(c)}</th>`).join('')+'<th></th></tr>';
+  $('#dbT tbody').innerHTML=rows.slice(0,600).map(o=>'<tr>'+cols.map(c=>{
+    const v=o.r[c]==null?'':o.r[c];
+    if(c==='Verification')return `<td><span class="pill v-${esc(v)}">${esc(v)}</span></td>`;
+    if(c==='Quote')return `<td class="quote">${esc(String(v).slice(0,190))}</td>`;
+    return `<td>${esc(v)}</td>`;}).join('')+
+    (o.mine?`<td><button class="btn sm warn" data-del="${o.i}">delete</button></td>`:'<td></td>')+'</tr>').join('');
+  $$('[data-del]').forEach(b=>b.onclick=()=>{
+    DB[$('#dbTable').value].splice(+b.dataset.del,1);save();renderDB();stats();toast('Row deleted');});
+  const mineN=DB[t].length;
+  $('#dbCounts').innerHTML=`<span>Showing <strong>${Math.min(rows.length,600)}</strong> of ${rows.length}</span>
+    <span>Seeded: ${SEED[t].length}</span><span>Added by you: <strong>${mineN}</strong></span>`+
+    (rows.length>600?'<span>(first 600 shown; export for all)</span>':'');
+}
+
+// --------------------------------------------------------------- exports
+function sheetFrom(rows){
+  const cols=[...new Set(rows.flatMap(r=>Object.keys(r)))];
+  return XLSX.utils.json_to_sheet(rows.map(r=>Object.fromEntries(cols.map(c=>[c,r[c]==null?'':r[c]]))),{header:cols});
+}
+$('#expXlsx').onclick=()=>{
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,sheetFrom(all('clinical')),'Clinical_Trials');
+  XLSX.utils.book_append_sheet(wb,sheetFrom(all('preclinical')),'Preclinical_Studies');
+  const q=SEED.queue.map(r=>Object.assign({},r,{Status:DB.queueStatus[r.Rank]||r.Status}));
+  XLSX.utils.book_append_sheet(wb,sheetFrom(q),'Extraction_Queue');
+  fetch('data/dictionary.json').then(r=>r.json()).then(d=>{
+    XLSX.utils.book_append_sheet(wb,sheetFrom(d),'Data_Dictionary');
+    XLSX.writeFile(wb,'ALK_Evidence_Database.xlsx');
+  }).catch(()=>XLSX.writeFile(wb,'ALK_Evidence_Database.xlsx'));
+  toast('Workbook downloaded \u2014 save it into the project folder');
+};
+function csv(rows,name){
+  const ws=sheetFrom(rows), out=XLSX.utils.sheet_to_csv(ws);
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([out],{type:'text/csv'}));a.download=name;a.click();
+}
+$('#expClin').onclick=()=>csv(all('clinical'),'Clinical_Trials.csv');
+$('#expPre').onclick=()=>csv(all('preclinical'),'Preclinical_Studies.csv');
+$('#expJson').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(DB,null,1)],{type:'application/json'}));
+  a.download='alk_curation_backup.json';a.click();
+};
+function readJson(cb){
+  const f=$('#impFile').files[0];
+  if(!f){toast('Choose a JSON file first');return;}
+  const fr=new FileReader();fr.onload=()=>{try{cb(JSON.parse(fr.result));}catch(e){toast('Not valid JSON');}};
+  fr.readAsText(f);
+}
+$('#impMerge').onclick=()=>readJson(d=>{
+  DB.clinical=DB.clinical.concat(d.clinical||[]);
+  DB.preclinical=DB.preclinical.concat(d.preclinical||[]);
+  DB.queueStatus=Object.assign(DB.queueStatus,d.queueStatus||{});
+  save();renderDB();renderQueue();stats();toast('Merged');});
+$('#impReplace').onclick=()=>readJson(d=>{
+  if(!confirm('Replace your local additions with the file contents?'))return;
+  DB={clinical:d.clinical||[],preclinical:d.preclinical||[],queueStatus:d.queueStatus||{}};
+  save();renderDB();renderQueue();stats();toast('Replaced');});
+$('#resetAll').onclick=()=>{
+  if(!confirm('Discard all rows and status changes you have made in this browser?'))return;
+  DB={clinical:[],preclinical:[],queueStatus:{}};save();renderDB();renderQueue();stats();toast('Reset');};
+
+// ------------------------------------------------------------- AI assist
+$('#apiKey').onchange=e=>{sessionStorage.setItem('alk_key',e.target.value);};
+$('#apiKey').value=sessionStorage.getItem('alk_key')||'';
+$('#aiForget').onclick=()=>{sessionStorage.removeItem('alk_key');$('#apiKey').value='';toast('Key forgotten');};
+$('#aiSuggest').onclick=async()=>{
+  const key=$('#apiKey').value.trim();
+  if(!key){$('#aiOut').textContent='No API key supplied.';return;}
+  const sel=String(window.getSelection()).trim()||PDFTEXT.slice(0,6000);
+  if(!sel){$('#aiOut').textContent='Select some text in the document first.';return;}
+  const t=$('#rowType').value;
+  const fields=FIELDS[t].map(f=>f[0]).join(', ');
+  $('#aiOut').textContent='Requesting \u2026';
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'content-type':'application/json','x-api-key':key,
+        'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:1200,
+        messages:[{role:'user',content:
+`From the text below, extract values for these fields and return ONLY a JSON object with those keys (omit any field the text does not state). Do not infer or estimate; if a number is not explicitly in the text, leave the field out. Also return a "quote" key with the exact sentence each number came from.
+
+Fields: ${fields}
+
+TEXT:
+${sel.slice(0,12000)}`}]})});
+    const j=await r.json();
+    if(j.error){$('#aiOut').textContent='API error: '+j.error.message;return;}
+    const txt=(j.content||[]).map(c=>c.text||'').join('');
+    const m=txt.match(/\{[\s\S]*\}/);
+    if(!m){$('#aiOut').textContent=txt.slice(0,600);return;}
+    const obj=JSON.parse(m[0]);
+    let filled=0;
+    $$('.ff').forEach(i=>{if(obj[i.dataset.k]!=null&&obj[i.dataset.k]!==''){i.value=obj[i.dataset.k];filled++;}});
+    if(obj.quote&&!$('#rowQuote').value)$('#rowQuote').value=obj.quote;
+    $('#aiOut').textContent=`Filled ${filled} field(s). Check every one against the document before adding the row \u2014 the status stays User_Entered until you have.`;
+  }catch(e){$('#aiOut').textContent='Request failed: '+e.message+
+    ' (the API may be blocking browser requests from this origin)';}
+};
+
+// ------------------------------------------------------------------ nav
+$$('nav button').forEach(b=>b.onclick=()=>{
+  $$('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  $$('.pane').forEach(p=>p.classList.remove('on'));$('#pane-'+b.dataset.pane).classList.add('on');});
+boot();
+</script>
+</body>
+</html>

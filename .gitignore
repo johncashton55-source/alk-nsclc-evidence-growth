@@ -1,0 +1,31 @@
+# Third-party and unpublished source documents — see reference_materials/README.md
+reference_materials/*
+!reference_materials/README.md
+
+# Vendored Python packages (installed with: python -m pip install --target scripts/lib ...)
+scripts/lib/
+
+# Anything dropped in for extraction stays local
+*.pdf
+!manuscript/figures/*.pdf
+pdf_inbox/
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+*~
+.vscode/
+
+# Office lock files
+~$*
+
+# Raw ClinicalTrials.gov cache: public records, but it carries site investigators'
+# email addresses and phone numbers. extraction_logs/ct.json is the trimmed,
+# contact-free version and is the one that is published.
+extraction_logs/ct_full_local.json

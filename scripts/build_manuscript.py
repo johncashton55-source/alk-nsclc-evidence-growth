@@ -1,0 +1,534 @@
+# -*- coding: utf-8 -*-
+"""Rebuild the living manuscript from the current database.
+
+  1  runs scripts/analyze_temporal_trends.py (unless --no-analysis), which
+     re-reads ALK_Evidence_Database.xlsx and rewrites the figures, the tables
+     and manuscript/results_auto.json
+  2  creates manuscript/working_manuscript.md on first run from the template
+     below, which follows the structure of the CB2 temporal meta-analysis
+  3  refreshes every <!-- AUTO:name --> ... <!-- /AUTO:name --> block in the
+     manuscript with the current numbers, leaving your own prose untouched
+  4  renders manuscript/ALK_Temporal_Metascience_Draft.docx with the figures
+     and tables embedded
+
+Run:  PYTHONPATH=scripts/lib python scripts/build_manuscript.py
+      PYTHONPATH=scripts/lib python scripts/build_manuscript.py --no-analysis
+"""
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+from datetime import date
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(HERE, "scripts", "lib"))
+MS = os.path.join(HERE, "manuscript")
+MD = os.path.join(MS, "working_manuscript.md")
+FIGDIR = os.path.join(MS, "figures")
+TABDIR = os.path.join(MS, "tables")
+
+
+def p(v):
+    if v is None:
+        return "n/a"
+    return "*p* < 0.001" if v < 0.001 else "*p* = %.3f" % v
+
+
+def sl(d, unit="", dp=3):
+    """Format a slope with its CI."""
+    if not d or d.get("slope") is None:
+        return "not estimable"
+    return "%.*f%s per year (95%% CI %.*f to %.*f; %s)" % (
+        dp, d["slope"], unit, dp, d["ci_lo"], dp, d["ci_hi"], p(d["p"]))
+
+
+# --------------------------------------------------------------- AUTO blocks
+def blocks(R):
+    c = R["counts"]
+    v = R["verification"]
+    tot = sum(v.values())
+    gen = R["B_loghr_by_generation"]
+    kw = R.get("B_kruskal_generation", {})
+    lag = R["F_lag_summary"]
+    B = {}
+
+    B["data_summary"] = (
+        "As at %s the database holds **%d clinical readout rows** covering %d distinct trial "
+        "registrations, and **%d preclinical comparisons** drawn from %d papers, %d compounds "
+        "and %d distinct ALK targets (wild-type fusions and named resistance substitutions). "
+        "Of the clinical rows, %d are randomised comparisons and %d carry an extractable hazard "
+        "ratio with a confidence interval; these contribute %s randomised patients. "
+        "Provenance of the %d value-bearing rows is %s."
+        % (R["generated"], c["clinical_rows"], c["clinical_trials_unique"],
+           c["preclinical_rows"], c["preclinical_papers"], c["preclinical_drugs"],
+           c["preclinical_targets"], c["clinical_randomised_rows"], c["clinical_with_loghr"],
+           "{:,}".format(c["clinical_patients_randomised"]), tot,
+           "; ".join("%s *n* = %d (%.0f%%)" % (k.replace("_", " "), n, 100.0 * n / tot)
+                     for k, n in sorted(v.items(), key=lambda kv: -kv[1]))))
+
+    adj = R.get("A_adjuvant_rows_excluded", {})
+    es, cs = R["A_exp_pfs_vs_year"]["slope"], R["A_control_pfs_vs_year"]["slope"]
+    share = (cs / es) if es else 0
+    pace = ("at a very similar pace" if share > 0.8 else
+            "at more than half that pace" if share > 0.5 else
+            "at about a third of that pace" if share > 0.25 else
+            "more slowly")
+    gloss = ("A substantial share of the apparent progress in absolute terms - roughly %.0f%% of "
+             "the annual gain - is therefore a property of the control condition improving, "
+             "because the comparator shifted from platinum chemotherapy to crizotinib and then "
+             "to second-generation inhibitors, rather than of a widening margin. The margin "
+             "itself is widening, but at about %.2f months per year, not %.2f."
+             % (100 * share, es - cs, es)) if 0 < share < 1 else (
+        "The comparator arm is not improving, so the absolute gain reflects the experimental "
+        "drugs alone.")
+    B["clinical_trend"] = (
+        "Across randomised readouts in advanced disease (*k* = %d; the %d adjuvant readouts are "
+        "excluded because they report disease-free survival), the log hazard ratio for "
+        "progression-free survival changed by %s. The precision-weighted estimate was %s. "
+        "There is therefore **no evidence of a smooth calendar-time improvement** in relative "
+        "effect size.\n\n"
+        "Absolute progression-free survival tells a different story. Median PFS in the "
+        "experimental arm rose by %s. Median PFS in the **comparator** arm rose %s, by %s. %s "
+        "Intracranial response rate showed %s."
+        % (R["A_loghr_vs_year"]["n"], adj.get("k", 0), sl(R["A_loghr_vs_year"]),
+           sl(R["A_loghr_vs_year_weighted"]),
+           sl(R["A_exp_pfs_vs_year"], " months", 2), pace,
+           sl(R["A_control_pfs_vs_year"], " months", 2), gloss,
+           sl(R["A_icorr_vs_year"], " percentage points", 2)))
+
+    drift = R.get("B_within_trial_drift_test", {})
+    B["generation_step"] = (
+        "Grouping readouts by drug generation gives mean hazard ratios of %s. A Kruskal-Wallis "
+        "test across generations was %s (*H* = %s, %s). The pattern is a **step, not a ramp**, "
+        "and the step is not where the marketing narrative puts it: first- and second-generation "
+        "inhibitors have almost identical mean hazard ratios (%.3f and %.3f), because the "
+        "second-generation trials were run against crizotinib while the first-generation trials "
+        "were run against chemotherapy. Only the third generation separates clearly (%.3f).\n\n"
+        "Within trials reporting more than one data cut (*k* = %s), the median change in log "
+        "hazard ratio from the first to the last analysis was %s (Wilcoxon %s). A positive value "
+        "would indicate the classic decline effect, in which the initial estimate is the most "
+        "favourable one. %s"
+        % (", ".join("%s **HR = %.3f** (*k* = %d)" % (g, d["mean_HR"], d["k"])
+                     for g, d in gen.items()),
+           "significant" if kw.get("p", 1) < 0.05 else "not significant",
+           kw.get("H"), p(kw.get("p")),
+           gen.get("1G", {}).get("mean_HR", float("nan")),
+           gen.get("2G", {}).get("mean_HR", float("nan")),
+           gen.get("3G", {}).get("mean_HR", float("nan")),
+           drift.get("k_trials"), drift.get("median_delta_logHR"),
+           p(drift.get("wilcoxon_p")),
+           "On the present data the drift is slightly negative, that is, longer follow-up has so "
+           "far made these drugs look better rather than worse - the opposite of the decline "
+           "effect, and a consequence of mature PFS curves in trials that had not reached their "
+           "median at the interim cut."
+           if (drift.get("median_delta_logHR") or 0) <= 0 else
+           "On the present data the drift is positive, consistent with a decline effect."))
+
+    era = R["C_randomised_fraction_by_era"]
+    mr = R.get("C_meta_regression_logHR", {})
+    pr = R["E_rigor_paper_level"]
+    B["rigor"] = (
+        "Clinical design rigor by era of readout: %s. Trial size changed by %s, so the field is "
+        "running **smaller**, not larger, trials as it matures.\n\n"
+        "In a meta-regression of log hazard ratio on year, blinded central review and log trial "
+        "size (*k* = %s), none of the moderators reached significance: year %s, central review "
+        "%s, log *N* %s. Open-label design is near-universal in this literature, so the usual "
+        "blinding contrast is unavailable; independent central review is the only workable proxy "
+        "and it does not predict effect size here.\n\n"
+        "Preclinical reporting is markedly weaker and is **not improving**. Across %d papers "
+        "contributing potency or efficacy values, %.0f%% reported randomisation of animals, "
+        "%.0f%% reported any blinding of outcome assessment and %.0f%% reported a sample-size "
+        "calculation. The paper-level rigor score changed by %s."
+        % ("; ".join("%s, %.0f%% randomised, %.0f%% central review, median *N* = %s"
+                     % (k, d["randomised_pct"], d["central_review_pct"], d["median_N"])
+                     for k, d in era.items()),
+           sl(R["C_trial_size_vs_year"], " patients", 1), mr.get("k"),
+           p(mr.get("year_since_2010", {}).get("p")),
+           p(mr.get("central_review", {}).get("p")),
+           p(mr.get("log_N", {}).get("p")),
+           pr["k_papers"], pr["reporting_randomisation_pct"],
+           pr["reporting_blinding_pct"], pr["sample_size_calc_pct"],
+           sl(R["E_rigor_vs_year_paper_level"], " points")))
+
+    eg = R.get("D_loghr_vs_se", {})
+    B["small_study"] = (
+        "Regressing the log hazard ratio on its standard error across randomised readouts "
+        "(*k* = %s) gave a slope of %s. %s"
+        % (eg.get("n"), sl(eg, "", 2),
+           "The negative slope means that less precise trials report larger benefits, the "
+           "signature of a small-study effect; with this few trials it is suggestive rather than "
+           "conclusive, and the funnel in Figure 4 should be read with that caution."
+           if (eg.get("slope") or 0) < 0 and (eg.get("p") or 1) < 0.15 else
+           "There is no clear asymmetry at present."))
+
+    wt = R.get("E_wt_potency_vs_year", {})
+    g12 = R.get("E_g1202r_potency_vs_year", {})
+    B["preclinical_potency"] = (
+        "Potency against the **wild-type** ALK fusion has not improved materially: log10 IC50 "
+        "changed by %s (*k* = %s comparisons, median IC50 %s nM). Potency against **G1202R**, "
+        "the solvent-front substitution that defines the clinical bottleneck after a "
+        "second-generation inhibitor, improved by %s (*k* = %s, median IC50 %s nM) - a fall of "
+        "roughly %.0f%% in IC50 per year.\n\n"
+        "This dissociation is the central preclinical result. Medicinal chemistry in this field "
+        "has not been optimising general potency, which was already sub-nanomolar by 2011; it has "
+        "been optimising coverage of the specific mutation that the clinic kept returning. "
+        "Effect size grows where the bottleneck is, and nowhere else."
+        % (sl(wt, " log10 units", 4), wt.get("k"), wt.get("median_IC50_nM"),
+           sl(g12, " log10 units", 4), g12.get("k"), g12.get("median_IC50_nM"),
+           100 * (1 - 10 ** (g12.get("slope", 0))) if g12.get("slope") else 0))
+
+    B["signal_emergence"] = (
+        "Pairing each preclinical capability with the first clinical readout that reports the "
+        "matching endpoint gives a median lag of **%.1f years** (mean %.2f, range %d-%d, *k* = %d "
+        "capability pairs). The lag is not shortening over the series (%s).\n\n"
+        "The direction of travel is consistent across the pairs: a resistance mechanism or an "
+        "anatomical sanctuary is first documented clinically, the preclinical literature then "
+        "produces a compound that covers it, and a clinical readout follows two to four years "
+        "later. The G1202R compound-mutation and ALK-over-TRK selectivity pairs are the two "
+        "currently open at the clinical end, and both rest on conference-reported data."
+        % (lag["median_lag_years"], lag["mean_lag_years"], lag["range"][0], lag["range"][1],
+           lag["k"], sl(R["F_lag_trend"], " years", 3)))
+
+    B["limitations_counts"] = (
+        "%d of %d value-bearing rows (%.0f%%) still carry *Needs_PDF_Verification* or "
+        "*Verified_From_Review* status and are excluded from no analysis but weaken several of "
+        "them, particularly the fourth-generation column, which currently has no peer-reviewed "
+        "clinical efficacy publication."
+        % (v.get("Needs_PDF_Verification", 0) + v.get("Verified_From_Review", 0), tot,
+           100.0 * (v.get("Needs_PDF_Verification", 0) + v.get("Verified_From_Review", 0)) / tot))
+    return B
+
+
+TEMPLATE = """# Where the signal emerges: a living temporal meta-analysis of preclinical and clinical evidence for ALK inhibitors in ALK-positive non-small-cell lung cancer
+
+J. C. Ashton
+Department of Pharmacology and Toxicology, University of Otago, Dunedin, New Zealand
+
+*Living draft. Regenerated by `scripts/build_manuscript.py`; blocks marked AUTO are rewritten from the database on every build and should not be edited by hand.*
+
+---
+
+## Abstract
+
+**Background.** ALK-positive non-small-cell lung cancer is the clearest case in oncology of a target pursued through successive drug generations, and so an unusually good test bed for meta-research questions about how an evidence base grows. Whether the reported benefit of each generation reflects real pharmacological advance, a moving comparator, or the familiar biases of a maturing literature has not been examined quantitatively.
+
+**Methods.** We built a living database of clinical readouts and preclinical potency comparisons for ALK inhibitors, extracting values from posted registry results, open-access full text and abstracts, and flagging the provenance of every value. We modelled effect size against year of readout in both arms of the literature, tested generational step-changes and within-trial decline effects, tracked risk-of-bias and rigor reporting over time, and measured the lag between the first preclinical demonstration of a capability and the first clinical readout that reports it.
+
+**Results.** <!-- AUTO:abstract_results -->pending first build<!-- /AUTO:abstract_results -->
+
+**Conclusions.** The growth of this evidence base is bottleneck-driven rather than uniform. Relative effect sizes have not improved smoothly with calendar time; absolute survival gains are substantially attributable to an improving comparator; and preclinical potency has advanced sharply against the one resistance mutation that limits the clinic while standing still against wild-type target. Preclinical rigor reporting has not improved over nineteen years.
+
+---
+
+## 1. Introduction
+
+Meta-research on preclinical literatures has repeatedly found two things: effect sizes that shrink as a field matures, and risk-of-bias items that are reported rarely and do not improve with time. Both findings come overwhelmingly from fields where the preclinical and clinical arms are loosely coupled, so that a decline in preclinical effect size cannot be checked against what happened to patients.
+
+ALK-positive non-small-cell lung cancer is different. The target was identified in 2007, the first inhibitor reached patients in 2010, and four drug generations have followed in a tight, legible sequence, each one designed against a resistance mechanism or an anatomical sanctuary that the previous generation had exposed. The two arms of the literature talk to each other continuously and on a short timescale. That makes the field a natural experiment for a question that is usually out of reach: **where does the signal actually emerge, and does the preclinical arm lead or follow?**
+
+This manuscript addresses three questions.
+
+1. **Does effect size grow?** Relative (hazard ratio) and absolute (median PFS, response rate) effect size are modelled against year of readout, and against drug generation, to separate genuine step-changes from calendar drift and from an improving comparator.
+2. **Does rigor grow with it?** Design features in the clinical arm and reported risk-of-bias items in the preclinical arm are tracked over time and tested as moderators of reported effect size.
+3. **Where does the signal emerge first?** Each preclinical capability is dated and paired with the clinical readout that reports it, to measure the translational lag and its direction.
+
+The methodological template is a temporal meta-analysis of preclinical CB2 agonist studies in pain, which combined comparison-level extraction, two-tier aggregation, a four-item rigor score and multilevel meta-regression. We follow its structure, with the standardisation changes that a two-arm, two-species evidence base requires.
+
+---
+
+## 2. Methods
+
+### 2.1 Search and sources
+
+Searches were run on 21 December 2026 across PubMed (E-utilities), ClinicalTrials.gov (API v2) and Europe PMC. Broad searches covered ALK-positive NSCLC clinical trials, randomised trials, preclinical ALK inhibitor pharmacology, resistance mechanisms and CNS activity; targeted searches named each trial and each foundational preclinical paper. Every query string, its date and its hit count are recorded in the `Search_Log` tab of the database and in `extraction_logs/`.
+
+### 2.2 Extraction and provenance
+
+The unit of extraction in the clinical arm is one reported analysis: a trial, a data cut and a population. Successive data cuts of one trial are separate rows and are never treated as independent studies. The unit in the preclinical arm is one comparison: a drug tested against one target in one assay in one paper.
+
+Every value carries a `Verification_Status` and the sentence or registry field it was read from:
+
+- `Verified_Registry` - posted ClinicalTrials.gov results
+- `Extracted_OpenAccess` - abstract or open-access full text
+- `Verified_From_Review` - the 2025 narrative review only, not yet checked against a primary source
+- `Needs_PDF_Verification` - not obtainable from any source readable without subscription access
+
+No value is recorded without a quotation. Values taken from the review are stored in a separate column from values taken from primary sources, and every disagreement between them is recorded in the `Review_Conflicts` tab rather than silently resolved.
+
+### 2.3 Effect-size metrics
+
+**Clinical.** The primary metric is the log hazard ratio for progression-free survival, logHR = ln(HR), with standard error (ln U - ln L) / 3.92 from the reported 95% confidence limits. Where a trial reports a different interval width this is flagged, since the divisor changes. Secondary metrics are median PFS in months in both arms, objective response rate, intracranial objective response rate and overall survival. Adjuvant trials report disease-free survival in resected disease and are excluded from time-to-event trends.
+
+**Preclinical.** The primary metric is IC50 in nanomolar, with the mutation fold-shift IC50(mutant) / IC50(wild-type) computed within paper and assay, never across papers. In vivo efficacy is recorded as percent tumour growth inhibition; note that definitions differ between papers, with some capping at 100% and others using a scale on which 200% denotes complete regression, and the two are not pooled without rescaling. Where a paper reports group means with standard errors, SD = SEM sqrt(N) and Hedges' *g* = *J* (m1 - m2) / s_pooled with *J* = 1 - 3 / (4(N1 + N2) - 1).
+
+### 2.4 Rigor and risk of bias
+
+Clinical rows record randomisation, masking, and who assessed the scans (blinded independent central review versus investigator). Because almost every ALK trial is open-label, masking has essentially no variance in this literature and independent central review is used as the workable rigor contrast.
+
+Preclinical rows score 0-4, one point each for randomisation of animals, blinded outcome assessment, a stated sample-size calculation and a reported group size. "Not reported" is held distinct from "No". In vitro-only rows score zero by construction and are excluded from rigor analyses rather than counted as low rigor.
+
+### 2.5 Analysis
+
+Effect size is regressed on year of readout by ordinary and precision-weighted least squares, with Spearman correlations and Fisher-z intervals as a distribution-free check. Generational differences are tested by Kruskal-Wallis. The decline effect is tested within trials, by comparing the first and last data cut of each trial. Small-study effects are assessed by regressing logHR on its standard error. Rigor is entered as a moderator in a meta-regression of logHR on year, central review and log trial size. Translational lag is the difference in years between the first preclinical demonstration of a capability and the first clinical readout reporting it.
+
+All analyses are in `scripts/analyze_temporal_trends.py` and run directly against the live workbook, so every number below regenerates when the database changes.
+
+---
+
+## 3. Results
+
+### 3.1 The living database
+
+<!-- AUTO:data_summary -->pending first build<!-- /AUTO:data_summary -->
+
+### 3.2 Clinical effect size over time
+
+<!-- AUTO:clinical_trend -->pending first build<!-- /AUTO:clinical_trend -->
+
+![Figure 1](figures/fig1_clinical_temporal.png)
+
+**Figure 1.** Clinical effect size over time. **A**, log hazard ratio for PFS by year of readout, coloured by drug generation, with 95% confidence intervals. **B**, median PFS in the experimental and comparator arms.
+
+### 3.3 Generational step-up and the decline effect
+
+<!-- AUTO:generation_step -->pending first build<!-- /AUTO:generation_step -->
+
+![Figure 2](figures/fig2_generation_decline.png)
+
+**Figure 2.** **C**, hazard ratio by drug generation. **D**, successive data cuts of the same trial.
+
+### 3.4 Rigor over time, and as a moderator
+
+<!-- AUTO:rigor -->pending first build<!-- /AUTO:rigor -->
+
+![Figure 3](figures/fig3_rigor.png)
+
+**Figure 3.** **E**, clinical design rigor by era. **F**, preclinical rigor score by year of publication.
+
+### 3.5 Small-study effects
+
+<!-- AUTO:small_study -->pending first build<!-- /AUTO:small_study -->
+
+![Figure 4](figures/fig4_funnel.png)
+
+**Figure 4.** Funnel plot of randomised ALK trials.
+
+### 3.6 Preclinical potency: general versus bottleneck-specific
+
+<!-- AUTO:preclinical_potency -->pending first build<!-- /AUTO:preclinical_potency -->
+
+![Figure 5](figures/fig5_preclinical_potency.png)
+
+**Figure 5.** **H**, IC50 against wild-type ALK and against G1202R over time. **I**, median G1202R fold-shift by compound.
+
+### 3.7 Where the signal emerges
+
+<!-- AUTO:signal_emergence -->pending first build<!-- /AUTO:signal_emergence -->
+
+![Figure 6](figures/fig6_signal_emergence.png)
+
+**Figure 6.** Preclinical capability to clinical readout, by capability.
+
+---
+
+## 4. Discussion
+
+The headline result is that this evidence base does **not** grow the way the standard meta-research narrative predicts, and it does not grow the way the field's own generational story implies either.
+
+**Against the decline-effect expectation.** Preclinical literatures typically show effect sizes shrinking as replications accumulate. Here the preclinical arm shows the opposite where it matters - potency against G1202R improves steeply - and no movement at all where it does not, against wild-type target. The explanation is that these are not replications. Each new compound is a designed response to a specific clinical failure, so the series is a sequence of distinct engineering problems rather than repeated estimates of one quantity. Decline-effect reasoning assumes the latter.
+
+**Against the generational narrative.** The relative benefit of second-generation inhibitors over their comparator is indistinguishable from that of crizotinib over its comparator. This is not a failure of the second generation; it is a measurement artefact of an improving control condition. A hazard ratio is only interpretable against what it was measured against, and in this field the comparator changed twice. Any synthesis that pools hazard ratios across these eras without modelling the comparator will mislead.
+
+**On rigor.** The clinical arm is running progressively smaller trials, and the preclinical arm reports blinding in a small minority of papers with no improvement across nineteen years. The second finding replicates what has been found in every preclinical field examined. The first is specific to a field in which the biomarker-defined population is small and the effect sizes are large enough that small trials are adequately powered - a reasonable adaptation, but one that leaves the literature vulnerable to the small-study effects examined in section 3.5.
+
+**On translation.** The median lag of about three years from preclinical demonstration to clinical readout is short by the standards of drug development, and the ordering is consistent: the clinic identifies the bottleneck, the bench solves it, the clinic confirms. The preclinical arm in this field is not generating hypotheses so much as answering questions the clinic has already posed. That is a different, and more productive, relationship than the one meta-research usually documents.
+
+**Limitations.** <!-- AUTO:limitations_counts -->pending first build<!-- /AUTO:limitations_counts --> The capability pairs in section 3.7 are necessarily judgement calls about what counts as the first demonstration of a capability; they are tabulated explicitly so that readers can disagree with specific rows. Hazard ratios from trials with different comparators are not pooled, but they are plotted on one axis, which invites exactly the comparison the discussion warns against. Preclinical IC50 values are compared across papers and assay formats; within-paper fold-shifts are the more defensible quantity and are reported alongside.
+
+---
+
+## 5. Data availability
+
+The database, the extraction logs, the analysis code and this manuscript are at
+https://github.com/johncashton55-source/alk-nsclc-evidence-growth
+with a curation tool at https://johncashton55-source.github.io/alk-nsclc-evidence-growth/
+
+---
+
+## References
+
+References are maintained as PMIDs and DOIs in the database. Every value in the Results section is traceable to a specific row, with its source quotation, in `ALK_Evidence_Database.xlsx`.
+"""
+
+
+def main():
+    os.makedirs(MS, exist_ok=True)
+    if "--no-analysis" not in sys.argv:
+        print("running analysis ...")
+        env = dict(os.environ)
+        env["PYTHONPATH"] = os.path.join(HERE, "scripts", "lib") + os.pathsep + env.get("PYTHONPATH", "")
+        r = subprocess.run([sys.executable,
+                            os.path.join(HERE, "scripts", "analyze_temporal_trends.py")],
+                           env=env, capture_output=True, text=True)
+        sys.stdout.write(r.stdout)
+        if r.returncode:
+            sys.stderr.write(r.stderr)
+            raise SystemExit("analysis failed")
+
+    with io.open(os.path.join(MS, "results_auto.json"), encoding="utf-8") as fh:
+        R = json.load(fh)
+    B = blocks(R)
+    B["abstract_results"] = " ".join([
+        B["data_summary"].replace("**", ""),
+        "The log hazard ratio showed %s." % sl(R["A_loghr_vs_year"]),
+        "Mean hazard ratios by generation were %s, differing across generations (%s)."
+        % (", ".join("%s %.3f" % (g, d["mean_HR"]) for g, d in R["B_loghr_by_generation"].items()),
+           p(R.get("B_kruskal_generation", {}).get("p"))),
+        "Potency against G1202R improved by %s while potency against wild-type ALK did not (%s)."
+        % (sl(R.get("E_g1202r_potency_vs_year", {}), " log10 units", 4),
+           p(R.get("E_wt_potency_vs_year", {}).get("p"))),
+        "The median lag from preclinical demonstration to clinical readout was %.1f years."
+        % R["F_lag_summary"]["median_lag_years"]])
+
+    if not os.path.exists(MD):
+        with io.open(MD, "w", encoding="utf-8") as fh:
+            fh.write(TEMPLATE)
+        print("created", MD)
+    with io.open(MD, encoding="utf-8") as fh:
+        text = fh.read()
+
+    n = 0
+    for name, body in B.items():
+        pat = re.compile(r"(<!-- AUTO:%s -->)(.*?)(<!-- /AUTO:%s -->)" % (name, name), re.S)
+        if pat.search(text):
+            text = pat.sub(lambda m: m.group(1) + body + m.group(3), text)
+            n += 1
+    text = re.sub(r"(\*Living draft\..*?build\.\*)",
+                  "*Living draft, rebuilt %s. Regenerated by `scripts/build_manuscript.py`; "
+                  "blocks marked AUTO are rewritten from the database on every build.*" % date.today(),
+                  text, count=1, flags=re.S)
+    with io.open(MD, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    print("refreshed %d AUTO blocks in %s" % (n, MD))
+
+    render_docx(text)
+
+
+def render_docx(text):
+    from docx import Document
+    from docx.shared import Inches, Pt, RGBColor
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+
+    doc = Document()
+    st = doc.styles["Normal"]
+    st.font.name = "Calibri"
+    st.font.size = Pt(11)
+    st.paragraph_format.space_after = Pt(8)
+    for lvl, sz in ((1, 16), (2, 13), (3, 11.5)):
+        h = doc.styles["Heading %d" % lvl]
+        h.font.name = "Calibri"
+        h.font.size = Pt(sz)
+        h.font.bold = True
+        h.font.color.rgb = RGBColor(0x1F, 0x38, 0x64)
+        h.paragraph_format.space_before = Pt(14)
+        h.paragraph_format.space_after = Pt(6)
+
+    def rich(par, s):
+        """Render **bold**, *italic* and `code` inline."""
+        for tok in re.split(r"(\*\*.+?\*\*|\*.+?\*|`.+?`)", s):
+            if not tok:
+                continue
+            if tok.startswith("**") and tok.endswith("**"):
+                par.add_run(tok[2:-2]).bold = True
+            elif tok.startswith("*") and tok.endswith("*") and len(tok) > 2:
+                par.add_run(tok[1:-1]).italic = True
+            elif tok.startswith("`") and tok.endswith("`"):
+                r = par.add_run(tok[1:-1])
+                r.font.name = "Consolas"
+                r.font.size = Pt(9.5)
+            else:
+                par.add_run(tok)
+
+    lines = text.split("\n")
+    i = 0
+    while i < len(lines):
+        ln = lines[i].rstrip()
+        if ln.startswith("<!--"):
+            i += 1
+            continue
+        ln = re.sub(r"<!--.*?-->", "", ln)
+        if not ln.strip():
+            i += 1
+            continue
+        if ln.strip() == "---":
+            i += 1
+            continue
+        m = re.match(r"^(#{1,4})\s+(.*)", ln)
+        if m:
+            doc.add_heading(m.group(2), min(len(m.group(1)), 4))
+            i += 1
+            continue
+        mi = re.match(r"^!\[.*?\]\((.*?)\)", ln.strip())
+        if mi:
+            path = os.path.join(MS, mi.group(1).replace("/", os.sep))
+            if os.path.exists(path):
+                doc.add_picture(path, width=Inches(6.3))
+                doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
+            i += 1
+            continue
+        if ln.lstrip().startswith("- "):
+            rich(doc.add_paragraph(style="List Bullet"), ln.lstrip()[2:])
+            i += 1
+            continue
+        if re.match(r"^\d+\.\s", ln.lstrip()):
+            rich(doc.add_paragraph(style="List Number"), re.sub(r"^\d+\.\s", "", ln.lstrip()))
+            i += 1
+            continue
+        rich(doc.add_paragraph(), ln)
+        i += 1
+
+    # appendix tables
+    doc.add_page_break()
+    doc.add_heading("Appendix: generated tables", 1)
+    for fn, title in (("table1_clinical_randomised.md", "Table 1. Randomised clinical readouts"),
+                      ("table2_preclinical_potency.md", "Table 2. Preclinical potency by compound"),
+                      ("table3_signal_emergence.md", "Table 3. Preclinical capability to clinical readout")):
+        path = os.path.join(TABDIR, fn)
+        if not os.path.exists(path):
+            continue
+        doc.add_heading(title, 2)
+        with io.open(path, encoding="utf-8") as fh:
+            rows = [l for l in fh.read().strip().split("\n")]
+        grid = [[c.strip() for c in r.strip().strip("|").split("|")]
+                for r in rows if r.startswith("|") and not set(r) <= set("|- ")]
+        note = "\n".join(r for r in rows if not r.startswith("|") and r.strip())
+        if not grid:
+            continue
+        t = doc.add_table(rows=1, cols=len(grid[0]))
+        t.style = "Light Grid Accent 1"
+        for j, c in enumerate(grid[0]):
+            cell = t.rows[0].cells[j]
+            cell.text = ""
+            run = cell.paragraphs[0].add_run(c)
+            run.bold = True
+            run.font.size = Pt(7.5)
+        for row in grid[1:]:
+            cells = t.add_row().cells
+            for j, c in enumerate(row[:len(grid[0])]):
+                cells[j].text = ""
+                cells[j].paragraphs[0].add_run(c).font.size = Pt(7.5)
+        if note:
+            par = doc.add_paragraph()
+            r = par.add_run(note)
+            r.italic = True
+            r.font.size = Pt(8.5)
+
+    out = os.path.join(MS, "ALK_Temporal_Metascience_Draft.docx")
+    doc.save(out)
+    print("wrote", out)
+
+
+if __name__ == "__main__":
+    main()

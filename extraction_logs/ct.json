@@ -1,0 +1,949 @@
+{
+"NCT00585195": {
+"nctId": "NCT00585195",
+"acronym": "PROFILE 1001",
+"briefTitle": "A Study Of Oral PF-02341066, A C-Met/Hepatocyte Growth Factor Tyrosine Kinase Inhibitor, In Patients With Advanced Cancer",
+"leadSponsor": "Pfizer",
+"overallStatus": "COMPLETED",
+"startDate": "2006-04-19",
+"primaryCompletionDate": "2020-07-30",
+"resultsFirstPostDate": "2021-10-14",
+"phases": [
+"PHASE1"
+],
+"enrollment": 596,
+"allocation": "NA",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT00932451": {
+"nctId": "NCT00932451",
+"acronym": "",
+"briefTitle": "An Investigational Drug, PF-02341066, Is Being Studied In Patients With Advanced Non-Small Cell Lung Cancer With A Specific Gene Profile Involving The Anaplastic Lymphoma Kinase (ALK) Gene",
+"leadSponsor": "Pfizer",
+"overallStatus": "COMPLETED",
+"startDate": "2010-01",
+"primaryCompletionDate": "2015-03",
+"resultsFirstPostDate": "2016-06-09",
+"phases": [
+"PHASE2"
+],
+"enrollment": 1069,
+"allocation": "NON_RANDOMIZED",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT00932893": {
+"nctId": "NCT00932893",
+"acronym": "",
+"briefTitle": "An Investigational Drug, PF-02341066 Is Being Studied Versus Standard Of Care In Patients With Advanced Non-Small Cell Lung Cancer With A Specific Gene Profile Involving The Anaplastic Lymphoma Kinase (ALK) Gene",
+"leadSponsor": "Pfizer",
+"overallStatus": "COMPLETED",
+"startDate": "2009-09",
+"primaryCompletionDate": "2012-03",
+"resultsFirstPostDate": "2013-06-06",
+"phases": [
+"PHASE3"
+],
+"enrollment": 347,
+"allocation": "RANDOMIZED",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT01154140": {
+"nctId": "NCT01154140",
+"acronym": "PROFILE 1014",
+"briefTitle": "A Clinical Trial Testing The Efficacy Of Crizotinib Versus Standard Chemotherapy Pemetrexed Plus Cisplatin Or Carboplatin In Patients With ALK Positive Non Squamous Cancer Of The Lung",
+"leadSponsor": "Pfizer",
+"overallStatus": "COMPLETED",
+"startDate": "2011-01-13",
+"primaryCompletionDate": "2013-11-30",
+"resultsFirstPostDate": "2015-01-05",
+"phases": [
+"PHASE3"
+],
+"enrollment": 343,
+"allocation": "RANDOMIZED",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT01639001": {
+"nctId": "NCT01639001",
+"acronym": "",
+"briefTitle": "A Study Of Crizotinib Versus Chemotherapy In Previously Untreated ALK Positive East Asian Non-Small Cell Lung Cancer Patients",
+"leadSponsor": "Pfizer",
+"overallStatus": "COMPLETED",
+"startDate": "2012-09-29",
+"primaryCompletionDate": "2015-06-30",
+"resultsFirstPostDate": "2017-03-13",
+"phases": [
+"PHASE3"
+],
+"enrollment": 207,
+"allocation": "RANDOMIZED",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT01283516": {
+"nctId": "NCT01283516",
+"acronym": "",
+"briefTitle": "A Dose Escalation/Expansion Study of LDK378 in Patients With Tumors Characterized by Genetic Abnormalities in Anaplastic Lymphoma Kinase",
+"leadSponsor": "Novartis Pharmaceuticals",
+"overallStatus": "COMPLETED",
+"startDate": "2011-01-24",
+"primaryCompletionDate": "2016-05-03",
+"resultsFirstPostDate": "2014-08-11",
+"phases": [
+"PHASE1"
+],
+"enrollment": 304,
+"allocation": "NON_RANDOMIZED",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT01685060": {
+"nctId": "NCT01685060",
+"acronym": "",
+"briefTitle": "LDK378 in Adult Patients With ALK-activated NSCLC Previously Treated With Chemotherapy and Crizotinib",
+"leadSponsor": "Novartis Pharmaceuticals",
+"overallStatus": "COMPLETED",
+"startDate": "2012-11-26",
+"primaryCompletionDate": "2016-03-29",
+"resultsFirstPostDate": "2017-05-08",
+"phases": [
+"PHASE2"
+],
+"enrollment": 140,
+"allocation": "NA",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT01685138": {
+"nctId": "NCT01685138",
+"acronym": "",
+"briefTitle": "LDK378 in Crizotinib naïve Adult Patients With ALK-activated Non-small Cell Lung Cancer",
+"leadSponsor": "Novartis Pharmaceuticals",
+"overallStatus": "COMPLETED",
+"startDate": "2012-12-20",
+"primaryCompletionDate": "2018-01-22",
+"resultsFirstPostDate": "2019-02-12",
+"phases": [
+"PHASE2"
+],
+"enrollment": 124,
+"allocation": "NA",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT01828099": {
+"nctId": "NCT01828099",
+"acronym": "",
+"briefTitle": "LDK378 Versus Chemotherapy in Previously Untreated Patients With ALK Rearranged Non-small Cell Lung Cancer",
+"leadSponsor": "Novartis Pharmaceuticals",
+"overallStatus": "COMPLETED",
+"startDate": "2013-07-09",
+"primaryCompletionDate": "2016-06-24",
+"resultsFirstPostDate": "2017-09-21",
+"phases": [
+"PHASE3"
+],
+"enrollment": 376,
+"allocation": "RANDOMIZED",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT01828112": {
+"nctId": "NCT01828112",
+"acronym": "",
+"briefTitle": "LDK378 Versus Chemotherapy in ALK Rearranged (ALK Positive) Patients Previously Treated With Chemotherapy (Platinum Doublet) and Crizotinib",
+"leadSponsor": "Novartis Pharmaceuticals",
+"overallStatus": "COMPLETED",
+"startDate": "2013-06-28",
+"primaryCompletionDate": "2016-01-26",
+"resultsFirstPostDate": "2017-07-27",
+"phases": [
+"PHASE3"
+],
+"enrollment": 231,
+"allocation": "RANDOMIZED",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT02299505": {
+"nctId": "NCT02299505",
+"acronym": "",
+"briefTitle": "Pharmacokinetic and Safety Study of Lower Doses of Ceritinib Taken With a Low-fat Meal Versus 750 mg of Ceritinib in the Fasted State in Adult Patients With (ALK-positive) Metastatic Non-small Cell Lung Cancer (NSCLC)",
+"leadSponsor": "Novartis Pharmaceuticals",
+"overallStatus": "COMPLETED",
+"startDate": "2015-04-09",
+"primaryCompletionDate": "2016-06-16",
+"resultsFirstPostDate": "",
+"phases": [
+"PHASE1"
+],
+"enrollment": 306,
+"allocation": "RANDOMIZED",
+"masking": "NONE",
+"hasResults": false
+},
+"NCT02336451": {
+"nctId": "NCT02336451",
+"acronym": "Ascend-7",
+"briefTitle": "A Phase II Study to Evaluate the Efficacy and Safety of Oral Ceritinib in Patients With ALK-positive NSCLC Metastatic to the Brain and/or to Leptomeninges",
+"leadSponsor": "Novartis Pharmaceuticals",
+"overallStatus": "COMPLETED",
+"startDate": "2015-04-01",
+"primaryCompletionDate": "2019-02-06",
+"resultsFirstPostDate": "2020-02-21",
+"phases": [
+"PHASE2"
+],
+"enrollment": 156,
+"allocation": "NON_RANDOMIZED",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT01801111": {
+"nctId": "NCT01801111",
+"acronym": "",
+"briefTitle": "A Study of Alectinib (RO5424802) in Participants With Non-Small Cell Lung Cancer Who Have Anaplastic Lymphoma Kinase (ALK) Mutation and Failed Crizotinib Treatment",
+"leadSponsor": "Hoffmann-La Roche",
+"overallStatus": "COMPLETED",
+"startDate": "2013-06-20",
+"primaryCompletionDate": "2014-10-24",
+"resultsFirstPostDate": "2016-05-26",
+"phases": [
+"PHASE1",
+"PHASE2"
+],
+"enrollment": 138,
+"allocation": "NA",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT01871805": {
+"nctId": "NCT01871805",
+"acronym": "",
+"briefTitle": "A Study of Alectinib (CH5424802/RO5424802) in Participants With Anaplastic Lymphoma Kinase (ALK)-Rearranged Non-Small Cell Lung Cancer (NSCLC)",
+"leadSponsor": "Hoffmann-La Roche",
+"overallStatus": "COMPLETED",
+"startDate": "2013-09-30",
+"primaryCompletionDate": "2014-10-24",
+"resultsFirstPostDate": "2016-02-12",
+"phases": [
+"PHASE1",
+"PHASE2"
+],
+"enrollment": 134,
+"allocation": "NON_RANDOMIZED",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT02075840": {
+"nctId": "NCT02075840",
+"acronym": "ALEX",
+"briefTitle": "A Study Comparing Alectinib With Crizotinib in Treatment-Naive Anaplastic Lymphoma Kinase-Positive Advanced Non-Small Cell Lung Cancer Participants",
+"leadSponsor": "Hoffmann-La Roche",
+"overallStatus": "COMPLETED",
+"startDate": "2014-08-19",
+"primaryCompletionDate": "2017-02-09",
+"resultsFirstPostDate": "2018-03-15",
+"phases": [
+"PHASE3"
+],
+"enrollment": 303,
+"allocation": "RANDOMIZED",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT02838420": {
+"nctId": "NCT02838420",
+"acronym": "",
+"briefTitle": "A Study to Evaluate and Compare the Efficacy and Safety of Alectinib Versus Crizotinib and to Evaluate the Pharmacokinetics of Alectinib in Asian Participants With Treatment-Naive Anaplastic Lymphoma Kinase (ALK)-Positive Advanced Non-Small Cell Lung Cancer (NSCLC)",
+"leadSponsor": "Hoffmann-La Roche",
+"overallStatus": "COMPLETED",
+"startDate": "2016-08-03",
+"primaryCompletionDate": "2018-05-31",
+"resultsFirstPostDate": "2019-07-11",
+"phases": [
+"PHASE3"
+],
+"enrollment": 187,
+"allocation": "RANDOMIZED",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT03456076": {
+"nctId": "NCT03456076",
+"acronym": "",
+"briefTitle": "A Study Comparing Adjuvant Alectinib Versus Adjuvant Platinum-Based Chemotherapy in Patients With ALK Positive Non-Small Cell Lung Cancer",
+"leadSponsor": "Hoffmann-La Roche",
+"overallStatus": "ACTIVE_NOT_RECRUITING",
+"startDate": "2018-08-16",
+"primaryCompletionDate": "2023-06-26",
+"resultsFirstPostDate": "2024-08-26",
+"phases": [
+"PHASE3"
+],
+"enrollment": 257,
+"allocation": "RANDOMIZED",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT02604342": {
+"nctId": "NCT02604342",
+"acronym": "",
+"briefTitle": "Alectinib Versus Pemetrexed or Docetaxel in Anaplastic Lymphoma Kinase (ALK)-Positive Advanced Non-Small Cell Lung Cancer (NSCLC) Participants Previously Treated With Platinum-Based Chemotherapy and Crizotinib",
+"leadSponsor": "Hoffmann-La Roche",
+"overallStatus": "COMPLETED",
+"startDate": "2015-11-03",
+"primaryCompletionDate": "2017-01-26",
+"resultsFirstPostDate": "2018-02-26",
+"phases": [
+"PHASE3"
+],
+"enrollment": 119,
+"allocation": "RANDOMIZED",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT01449461": {
+"nctId": "NCT01449461",
+"acronym": "",
+"briefTitle": "A Study to Evaluate the Safety, Tolerability, Pharmacokinetics and Preliminary Anti-Tumor Activity of the Oral Anaplastic Lymphoma Kinase (ALK)/Epidermal Growth Factor Receptor (EGFR) Inhibitor Brigatinib (AP26113)",
+"leadSponsor": "Ariad Pharmaceuticals",
+"overallStatus": "COMPLETED",
+"startDate": "2011-09-20",
+"primaryCompletionDate": "2015-11-16",
+"resultsFirstPostDate": "2017-06-21",
+"phases": [
+"PHASE1",
+"PHASE2"
+],
+"enrollment": 137,
+"allocation": "NON_RANDOMIZED",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT02094573": {
+"nctId": "NCT02094573",
+"acronym": "",
+"briefTitle": "A Study to Evaluate the Efficacy of Brigatinib (AP26113) in Participants With Anaplastic Lymphoma Kinase (ALK)-Positive, Non-small Cell Lung Cancer (NSCLC) Previously Treated With Crizotinib",
+"leadSponsor": "Ariad Pharmaceuticals",
+"overallStatus": "COMPLETED",
+"startDate": "2014-06-04",
+"primaryCompletionDate": "2016-02-29",
+"resultsFirstPostDate": "2017-06-21",
+"phases": [
+"PHASE2"
+],
+"enrollment": 222,
+"allocation": "RANDOMIZED",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT02737501": {
+"nctId": "NCT02737501",
+"acronym": "ALTA-1L",
+"briefTitle": "ALTA-1L Study: A Study of Brigatinib Versus Crizotinib in Anaplastic Lymphoma Kinase Positive (ALK+) Advanced Non-small Cell Lung Cancer (NSCLC) Participants",
+"leadSponsor": "Ariad Pharmaceuticals",
+"overallStatus": "COMPLETED",
+"startDate": "2016-05-26",
+"primaryCompletionDate": "2020-07-28",
+"resultsFirstPostDate": "2021-08-20",
+"phases": [
+"PHASE3"
+],
+"enrollment": 275,
+"allocation": "RANDOMIZED",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT03596866": {
+"nctId": "NCT03596866",
+"acronym": "ALTA-3",
+"briefTitle": "A Study of Brigatinib Compared to Alectinib in Adults With Non-Small-Cell Lung Cancer",
+"leadSponsor": "Takeda",
+"overallStatus": "COMPLETED",
+"startDate": "2019-04-19",
+"primaryCompletionDate": "2024-02-27",
+"resultsFirstPostDate": "2025-02-19",
+"phases": [
+"PHASE3"
+],
+"enrollment": 248,
+"allocation": "RANDOMIZED",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT03535740": {
+"nctId": "NCT03535740",
+"acronym": "ALTA-2",
+"briefTitle": "A Study of Brigatinib in Participants With Anaplastic Lymphoma Kinase-Positive (ALK+), Advanced Non-Small-Cell Lung Cancer (NSCLC) Progressed on Alectinib or Ceritinib",
+"leadSponsor": "Ariad Pharmaceuticals",
+"overallStatus": "COMPLETED",
+"startDate": "2019-01-31",
+"primaryCompletionDate": "2020-09-30",
+"resultsFirstPostDate": "2021-10-25",
+"phases": [
+"PHASE2"
+],
+"enrollment": 103,
+"allocation": "NA",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT01625234": {
+"nctId": "NCT01625234",
+"acronym": "",
+"briefTitle": "Phase 1/2 Study of X-396, an Oral ALK Inhibitor, in Patients With ALK-positive Non-Small Cell Lung Cancer",
+"leadSponsor": "Xcovery Holdings, Inc.",
+"overallStatus": "COMPLETED",
+"startDate": "2012-06",
+"primaryCompletionDate": "2020-09-17",
+"resultsFirstPostDate": "2026-04-30",
+"phases": [
+"PHASE1",
+"PHASE2"
+],
+"enrollment": 131,
+"allocation": "NON_RANDOMIZED",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT02767804": {
+"nctId": "NCT02767804",
+"acronym": "",
+"briefTitle": "eXalt3: Study Comparing X-396 (Ensartinib) to Crizotinib in ALK Positive Non-Small Cell Lung Cancer (NSCLC) Patients",
+"leadSponsor": "Xcovery Holdings, Inc.",
+"overallStatus": "ACTIVE_NOT_RECRUITING",
+"startDate": "2016-06",
+"primaryCompletionDate": "2025-12-30",
+"resultsFirstPostDate": "",
+"phases": [
+"PHASE3"
+],
+"enrollment": 290,
+"allocation": "RANDOMIZED",
+"masking": "NONE",
+"hasResults": false
+},
+"NCT03215693": {
+"nctId": "NCT03215693",
+"acronym": "",
+"briefTitle": "X-396 Capsule in Patients With ALK-positive Non-small Cell Lung Cancer Previously Treated With Crizotinib",
+"leadSponsor": "Betta Pharmaceuticals Co., Ltd.",
+"overallStatus": "UNKNOWN",
+"startDate": "2017-09-28",
+"primaryCompletionDate": "2020-03-09",
+"resultsFirstPostDate": "",
+"phases": [
+"PHASE2"
+],
+"enrollment": 152,
+"allocation": "NA",
+"masking": "NONE",
+"hasResults": false
+},
+"NCT01970865": {
+"nctId": "NCT01970865",
+"acronym": "",
+"briefTitle": "A Study Of PF-06463922 An ALK/ROS1 Inhibitor In Patients With Advanced Non Small Cell Lung Cancer With Specific Molecular Alterations",
+"leadSponsor": "Pfizer",
+"overallStatus": "COMPLETED",
+"startDate": "2014-01-08",
+"primaryCompletionDate": "2017-03-15",
+"resultsFirstPostDate": "2018-05-29",
+"phases": [
+"PHASE1",
+"PHASE2"
+],
+"enrollment": 364,
+"allocation": "NON_RANDOMIZED",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT03052608": {
+"nctId": "NCT03052608",
+"acronym": "",
+"briefTitle": "A Study Of Lorlatinib Versus Crizotinib In First Line Treatment Of Patients With ALK-Positive NSCLC",
+"leadSponsor": "Pfizer",
+"overallStatus": "ACTIVE_NOT_RECRUITING",
+"startDate": "2017-04-27",
+"primaryCompletionDate": "2020-03-20",
+"resultsFirstPostDate": "2021-04-01",
+"phases": [
+"PHASE3"
+],
+"enrollment": 296,
+"allocation": "RANDOMIZED",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT03909971": {
+"nctId": "NCT03909971",
+"acronym": "",
+"briefTitle": "A Study of Lorlatinib in ALK Inhibitor-Treated ALK-Positive NSCLC in China",
+"leadSponsor": "Pfizer",
+"overallStatus": "COMPLETED",
+"startDate": "2019-04-28",
+"primaryCompletionDate": "2020-08-10",
+"resultsFirstPostDate": "2021-10-26",
+"phases": [
+"PHASE2"
+],
+"enrollment": 109,
+"allocation": "NA",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT04632758": {
+"nctId": "NCT04632758",
+"acronym": "",
+"briefTitle": "Study Comparing WX-0593 to Crizotinib in ALK Positive Non-Small Cell Lung Cancer (NSCLC) Patients",
+"leadSponsor": "Qilu Pharmaceutical Co., Ltd.",
+"overallStatus": "UNKNOWN",
+"startDate": "2019-06-01",
+"primaryCompletionDate": "2024-12-01",
+"resultsFirstPostDate": "",
+"phases": [
+"PHASE3"
+],
+"enrollment": 292,
+"allocation": "RANDOMIZED",
+"masking": "NONE",
+"hasResults": false
+},
+"NCT04641754": {
+"nctId": "NCT04641754",
+"acronym": "",
+"briefTitle": "A Study Evaluates the Safety and Efficacy of WX-0593 in ALK -Positive, or ROS1-positive Non-small Cell Lung Cancer",
+"leadSponsor": "Qilu Pharmaceutical Co., Ltd.",
+"overallStatus": "UNKNOWN",
+"startDate": "2019-03-07",
+"primaryCompletionDate": "2020-12",
+"resultsFirstPostDate": "",
+"phases": [
+"PHASE2"
+],
+"enrollment": 176,
+"allocation": "NA",
+"masking": "NONE",
+"hasResults": false
+},
+"NCT03389815": {
+"nctId": "NCT03389815",
+"acronym": "",
+"briefTitle": "A Study Evaluates the Safety, Pharmacokinetics and Efficacy of WX-0593 in Advanced Solid Tumor Patients",
+"leadSponsor": "Qilu Pharmaceutical Co., Ltd.",
+"overallStatus": "UNKNOWN",
+"startDate": "2017-09-14",
+"primaryCompletionDate": "2020-06",
+"resultsFirstPostDate": "",
+"phases": [
+"PHASE1",
+"PHASE2"
+],
+"enrollment": 48,
+"allocation": "NA",
+"masking": "NONE",
+"hasResults": false
+},
+"NCT05384626": {
+"nctId": "NCT05384626",
+"acronym": "",
+"briefTitle": "A Study of Neladalkib (NVL-655) in Patients With Advanced NSCLC and Other Solid Tumors Harboring ALK Rearrangement or Activating ALK Mutation (ALKOVE-1)",
+"leadSponsor": "Nuvalent Inc.",
+"overallStatus": "RECRUITING",
+"startDate": "2022-06-09",
+"primaryCompletionDate": "2027-12",
+"resultsFirstPostDate": "",
+"phases": [
+"PHASE1",
+"PHASE2"
+],
+"enrollment": 840,
+"allocation": "NON_RANDOMIZED",
+"masking": "NONE",
+"hasResults": false
+},
+"NCT06765109": {
+"nctId": "NCT06765109",
+"acronym": "ALKAZAR",
+"briefTitle": "Neladalkib (NVL-655) for TKI-naive Patients With Advanced ALK-Positive NSCLC",
+"leadSponsor": "Nuvalent Inc.",
+"overallStatus": "RECRUITING",
+"startDate": "2025-07-17",
+"primaryCompletionDate": "2029-12",
+"resultsFirstPostDate": "",
+"phases": [
+"PHASE3"
+],
+"enrollment": 450,
+"allocation": "RANDOMIZED",
+"masking": "SINGLE",
+"hasResults": false
+},
+"NCT02097810": {
+"nctId": "NCT02097810",
+"acronym": "STARTRK-1",
+"briefTitle": "Study of Oral RXDX-101 in Adult Patients With Locally Advanced or Metastatic Cancer Targeting NTRK1, NTRK2, NTRK3, ROS1, or ALK Molecular Alterations.",
+"leadSponsor": "Hoffmann-La Roche",
+"overallStatus": "COMPLETED",
+"startDate": "2014-07-28",
+"primaryCompletionDate": "2020-06-02",
+"resultsFirstPostDate": "",
+"phases": [
+"PHASE1"
+],
+"enrollment": 84,
+"allocation": "NA",
+"masking": "NONE",
+"hasResults": false
+},
+"NCT02568267": {
+"nctId": "NCT02568267",
+"acronym": "STARTRK-2",
+"briefTitle": "Basket Study of Entrectinib (RXDX-101) for the Treatment of Patients With Solid Tumors Harboring NTRK 1/2/3 (Trk A/B/C), ROS1, or ALK Gene Rearrangements (Fusions)",
+"leadSponsor": "Hoffmann-La Roche",
+"overallStatus": "COMPLETED",
+"startDate": "2015-11-19",
+"primaryCompletionDate": "2026-10-29",
+"resultsFirstPostDate": "",
+"phases": [
+"PHASE2"
+],
+"enrollment": 534,
+"allocation": "NON_RANDOMIZED",
+"masking": "NONE",
+"hasResults": false
+},
+"NCT03093116": {
+"nctId": "NCT03093116",
+"acronym": "TRIDENT-1",
+"briefTitle": "A Study of Repotrectinib (TPX-0005) in Patients With Advanced Solid Tumors Harboring ALK, ROS1, or NTRK1-3 Rearrangements",
+"leadSponsor": "Turning Point Therapeutics, Inc.",
+"overallStatus": "RECRUITING",
+"startDate": "2017-03-07",
+"primaryCompletionDate": "2028-02-29",
+"resultsFirstPostDate": "",
+"phases": [
+"PHASE1",
+"PHASE2"
+],
+"enrollment": 500,
+"allocation": "NA",
+"masking": "NONE",
+"hasResults": false
+},
+"NCT04849273": {
+"nctId": "NCT04849273",
+"acronym": "",
+"briefTitle": "A Study of TPX-0131, a Novel Oral ALK Tyrosine Kinase Inhibitor, in Patients With ALK+ Advanced or Metastatic NSCLC",
+"leadSponsor": "Turning Point Therapeutics, Inc.",
+"overallStatus": "TERMINATED",
+"startDate": "2021-07-28",
+"primaryCompletionDate": "2023-04-18",
+"resultsFirstPostDate": "",
+"phases": [
+"PHASE1"
+],
+"enrollment": 11,
+"allocation": "NA",
+"masking": "NONE",
+"hasResults": false
+},
+"NCT02513667": {
+"nctId": "NCT02513667",
+"acronym": "",
+"briefTitle": "Ceritinib in Combination With Stereotactic Ablative Radiation Metastatic Lung Adenocarcinoma",
+"leadSponsor": "University of Texas Southwestern Medical Center",
+"overallStatus": "TERMINATED",
+"startDate": "2015-11",
+"primaryCompletionDate": "2020-05-29",
+"resultsFirstPostDate": "2021-12-17",
+"phases": [
+"PHASE2"
+],
+"enrollment": 14,
+"allocation": "NON_RANDOMIZED",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT01742286": {
+"nctId": "NCT01742286",
+"acronym": "",
+"briefTitle": "Phase I Study of LDK378 in Pediatric, Malignancies With a Genetic Alteration in Anaplastic Lymphoma Kinase (ALK)",
+"leadSponsor": "Novartis Pharmaceuticals",
+"overallStatus": "COMPLETED",
+"startDate": "2013-08-28",
+"primaryCompletionDate": "2019-04-26",
+"resultsFirstPostDate": "2020-06-09",
+"phases": [
+"PHASE1"
+],
+"enrollment": 83,
+"allocation": "NA",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT04009317": {
+"nctId": "NCT04009317",
+"acronym": "",
+"briefTitle": "Study of TQ-B3139 Versus Crizotinib in the First Line Treatment of Subjects With Anaplastic Lymphoma Kinase (ALK) Positive Non-Small Cell Lung Cancer (NSCLC)",
+"leadSponsor": "Chia Tai Tianqing Pharmaceutical Group Co., Ltd.",
+"overallStatus": "UNKNOWN",
+"startDate": "2019-08-13",
+"primaryCompletionDate": "2021-10-30",
+"resultsFirstPostDate": "",
+"phases": [
+"PHASE3"
+],
+"enrollment": 260,
+"allocation": "RANDOMIZED",
+"masking": "NONE",
+"hasResults": false
+},
+"NCT04237805": {
+"nctId": "NCT04237805",
+"acronym": "",
+"briefTitle": "A Phase I/II Clinical Study of SAF-189s in Non-small Cell Lung Cancer (NSCLC) Patients",
+"leadSponsor": "Shanghai Fosun Pharmaceutical Industrial Development Co. Ltd.",
+"overallStatus": "UNKNOWN",
+"startDate": "2016-11-14",
+"primaryCompletionDate": "2022-12-31",
+"resultsFirstPostDate": "",
+"phases": [
+"PHASE1",
+"PHASE2"
+],
+"enrollment": 280,
+"allocation": "NA",
+"masking": "NONE",
+"hasResults": false
+},
+"NCT05204628": {
+"nctId": "NCT05204628",
+"acronym": "",
+"briefTitle": "A Study to Evaluate and Compare the Efficacy and Safety of XZP-3621 Versus Crizotinib",
+"leadSponsor": "Xuanzhu Biopharmaceutical Co., Ltd.",
+"overallStatus": "UNKNOWN",
+"startDate": "2022-02-07",
+"primaryCompletionDate": "2025-05-07",
+"resultsFirstPostDate": "",
+"phases": [
+"PHASE3"
+],
+"enrollment": 238,
+"allocation": "RANDOMIZED",
+"masking": "NONE",
+"hasResults": false
+},
+"NCT03737994": {
+"nctId": "NCT03737994",
+"acronym": "",
+"briefTitle": "Targeted Treatment for ALK Positive Patients Who Have Previously Been Treated for Non-squamous Non-small Cell Lung Cancer",
+"leadSponsor": "National Cancer Institute (NCI)",
+"overallStatus": "TERMINATED",
+"startDate": "2019-07-25",
+"primaryCompletionDate": "2021-07-21",
+"resultsFirstPostDate": "2023-11-21",
+"phases": [
+"PHASE2"
+],
+"enrollment": 10,
+"allocation": "RANDOMIZED",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT03178552": {
+"nctId": "NCT03178552",
+"acronym": "B-FAST",
+"briefTitle": "A Study to Evaluate the Efficacy and Safety of Multiple Targeted Therapies as Treatments for Participants With Non-Small Cell Lung Cancer (NSCLC)",
+"leadSponsor": "Hoffmann-La Roche",
+"overallStatus": "ACTIVE_NOT_RECRUITING",
+"startDate": "2017-09-22",
+"primaryCompletionDate": "2027-06-30",
+"resultsFirstPostDate": "",
+"phases": [
+"PHASE2",
+"PHASE3"
+],
+"enrollment": 1000,
+"allocation": "RANDOMIZED",
+"masking": "NONE",
+"hasResults": false
+},
+"NCT04302025": {
+"nctId": "NCT04302025",
+"acronym": "NAUTIKA1",
+"briefTitle": "A Study of Multiple Therapies in Biomarker-selected Participants With Resectable Stages IB-III Non-small Cell Lung Cancer (NSCLC)",
+"leadSponsor": "Genentech, Inc.",
+"overallStatus": "ACTIVE_NOT_RECRUITING",
+"startDate": "2020-11-06",
+"primaryCompletionDate": "2026-11-30",
+"resultsFirstPostDate": "",
+"phases": [
+"PHASE2"
+],
+"enrollment": 99,
+"allocation": "NON_RANDOMIZED",
+"masking": "NONE",
+"hasResults": false
+},
+"NCT02706626": {
+"nctId": "NCT02706626",
+"acronym": "",
+"briefTitle": "Trial of Brigatinib After Treatment With Next-Generation ALK Inhibitors",
+"leadSponsor": "Criterium, Inc.",
+"overallStatus": "TERMINATED",
+"startDate": "2017-03-09",
+"primaryCompletionDate": "2020-10-08",
+"resultsFirstPostDate": "2023-01-26",
+"phases": [
+"PHASE2"
+],
+"enrollment": 32,
+"allocation": "NON_RANDOMIZED",
+"masking": "NONE",
+"hasResults": true
+},
+"NCT03607188": {
+"nctId": "NCT03607188",
+"acronym": "NSCLC",
+"briefTitle": "Study of Alkotinib in Patients With Advanced Non Small Cell Lung Cancer",
+"leadSponsor": "Suzhou Zelgen Biopharmaceuticals Co.,Ltd",
+"overallStatus": "COMPLETED",
+"startDate": "2018-10-18",
+"primaryCompletionDate": "2022-10-17",
+"resultsFirstPostDate": "",
+"phases": [
+"PHASE1"
+],
+"enrollment": 17,
+"allocation": "NON_RANDOMIZED",
+"masking": "NONE",
+"hasResults": false
+},
+"NCT02927340": {
+"nctId": "NCT02927340",
+"acronym": "",
+"briefTitle": "A Study of Lorlatinib in Advanced ALK and ROS1 Rearranged Lung Cancer With CNS Metastasis in the Absence of Measurable Extracranial Lesions",
+"leadSponsor": "Massachusetts General Hospital",
+"overallStatus": "UNKNOWN",
+"startDate": "2016-10",
+"primaryCompletionDate": "2022-01",
+"resultsFirstPostDate": "",
+"phases": [
+"PHASE2"
+],
+"enrollment": 30,
+"allocation": "NA",
+"masking": "NONE",
+"hasResults": false
+},
+"NCT04005144": {
+"nctId": "NCT04005144",
+"acronym": "",
+"briefTitle": "Brigatinib and Binimetinib in Treating Patients With Stage IIIB-IV ALK or ROS1-Rearranged Non-small Cell Lung Cancer",
+"leadSponsor": "University of California, San Francisco",
+"overallStatus": "TERMINATED",
+"startDate": "2020-02-25",
+"primaryCompletionDate": "2022-10-01",
+"resultsFirstPostDate": "",
+"phases": [
+"PHASE1"
+],
+"enrollment": 3,
+"allocation": "NA",
+"masking": "NONE",
+"hasResults": false
+},
+"NCT04292119": {
+"nctId": "NCT04292119",
+"acronym": "",
+"briefTitle": "Lorlatinib Combinations in Lung Cancer",
+"leadSponsor": "Massachusetts General Hospital",
+"overallStatus": "UNKNOWN",
+"startDate": "2020-05-01",
+"primaryCompletionDate": "2022-12-01",
+"resultsFirstPostDate": "",
+"phases": [
+"PHASE1",
+"PHASE2"
+],
+"enrollment": 96,
+"allocation": "NON_RANDOMIZED",
+"masking": "NONE",
+"hasResults": false
+},
+"NCT04800822": {
+"nctId": "NCT04800822",
+"acronym": "",
+"briefTitle": "PF-07284892 in Participants With Advanced Solid Tumors",
+"leadSponsor": "Pfizer",
+"overallStatus": "TERMINATED",
+"startDate": "2021-03-17",
+"primaryCompletionDate": "2024-06-19",
+"resultsFirstPostDate": "",
+"phases": [
+"PHASE1"
+],
+"enrollment": 53,
+"allocation": "NON_RANDOMIZED",
+"masking": "NONE",
+"hasResults": false
+},
+"NCT03202940": {
+"nctId": "NCT03202940",
+"acronym": "",
+"briefTitle": "A Phase IB/II Study of Alectinib Combined With Cobimetinib in Advanced ALK-Rearranged (ALK+) NSCLC",
+"leadSponsor": "Massachusetts General Hospital",
+"overallStatus": "ACTIVE_NOT_RECRUITING",
+"startDate": "2017-09-14",
+"primaryCompletionDate": "2029-01-01",
+"resultsFirstPostDate": "",
+"phases": [
+"PHASE1",
+"PHASE2"
+],
+"enrollment": 16,
+"allocation": "NA",
+"masking": "NONE",
+"hasResults": false
+},
+"NCT05341583": {
+"nctId": "NCT05341583",
+"acronym": "",
+"briefTitle": "Ensartinib as Adjuvant Treatment in Anaplastic Lymphoma Kinase (ALK) Positive Non-small Cell Lung Cancer",
+"leadSponsor": "Betta Pharmaceuticals Co., Ltd.",
+"overallStatus": "UNKNOWN",
+"startDate": "2022-05-24",
+"primaryCompletionDate": "2025-06-01",
+"resultsFirstPostDate": "",
+"phases": [
+"PHASE3"
+],
+"enrollment": 202,
+"allocation": "RANDOMIZED",
+"masking": "QUADRUPLE",
+"hasResults": false
+},
+"NCT04211922": {
+"nctId": "NCT04211922",
+"acronym": "",
+"briefTitle": "Alkotinib Capsule in Patients With ALK-positive Non-small Cell Lung Cancer Previously Treated With Crizotinib",
+"leadSponsor": "Suzhou Zelgen Biopharmaceuticals Co.,Ltd",
+"overallStatus": "TERMINATED",
+"startDate": "2020-01-21",
+"primaryCompletionDate": "2022-10-11",
+"resultsFirstPostDate": "",
+"phases": [
+"PHASE2"
+],
+"enrollment": 4,
+"allocation": "NA",
+"masking": "NONE",
+"hasResults": false
+}
+}
