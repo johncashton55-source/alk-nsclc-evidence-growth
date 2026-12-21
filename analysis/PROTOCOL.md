@@ -226,3 +226,6 @@ than resolved — if the three routes disagree, that is the finding.
   missing and has been added: response 71.4%, intracranial response 50%. The assessor, PFS and
   intracranial denominators need the full paper (queue item 37). Cohort values do not enter the
   trends, so no result changed.
+- **21 Dec 2026** — housekeeping. Both deulorlatinib trial numbers (NCT05441956 and NCT05955391) are
+  confirmed by the papers' abstracts. The provisional notes were cleared, and the old numbers in
+  the Review_Conflicts tab were corrected. No values or results changed.
