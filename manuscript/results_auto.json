@@ -31,10 +31,10 @@
   "preclinical_targets": 78
  },
  "verification": {
-  "Extracted_OpenAccess": 522,
+  "Extracted_OpenAccess": 523,
   "Verified_Registry": 28,
-  "Needs_PDF_Verification": 14,
-  "Verified_From_Review": 2
+  "Verified_From_Review": 2,
+  "Needs_PDF_Verification": 13
  },
  "A_adjuvant_rows_excluded": {
   "k": 3,

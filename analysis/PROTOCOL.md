@@ -207,3 +207,9 @@ than resolved — if the three routes disagree, that is the finding.
   trend changed from -7.2 patients per year (p = 0.152) to -1.1 (p = 0.792), the intracranial
   response trend from p = 0.826 to p = 0.794, and the randomised-row total from 8,084 to 7,574.
   No other trend and no meta-regression result changed.
+- **21 Dec 2026** — data added. Iruplinalkib phase 1 (row 62) now has response rates from the full
+  text: 78.0% (46 of 59) in ALK TKI-naive patients and 43.3% (29 of 67) after crizotinib, adding
+  the two phases together, and intracranial response 50.0% in each group (2 of 4 and 5 of 10). As
+  for deulorlatinib phase 1, results are kept by cohort because the trial mixes treatment lines, so
+  they do not enter the response-rate trends. Provenance changed from Needs_PDF_Verification to
+  Extracted_OpenAccess. No trend changed.
