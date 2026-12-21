@@ -35,7 +35,7 @@ SHEETS = [
 
 # Tabs the app does not edit but must write back out, or an export saved over the
 # workbook would lose them. Kept as raw rows because README has no header row.
-REFERENCE_TABS = ("README", "Search_Log", "Review_Conflicts")
+REFERENCE_TABS = ("README", "Capability_Pairs", "Search_Log", "Review_Conflicts")
 
 
 def sync_reference_tabs(wb):

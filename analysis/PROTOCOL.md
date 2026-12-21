@@ -171,3 +171,11 @@ than resolved — if the three routes disagree, that is the finding.
   -7.1 patients per year (p = 0.154) to -7.2 (p = 0.152) and the response-rate trend from
   p = 0.890 to p = 0.871; nothing else changed. Other paper-sourced rows remain unchecked
   (queue item 57).
+- **21 Dec 2026** — addition, not planned in advance. The capability pairs moved from the analysis
+  script to a new database tab, Capability_Pairs, with their dates unchanged. For pairs where the
+  problem was reported in patients before the preclinical solution was published, the year of that
+  report was added, and Table 3 now shows it. Five of the seven pairs with a clinical readout are
+  classed as clinic-led: median 3.0 years from report to preclinical solution (range 1-5) and 6.0
+  years from report to clinical readout (range 3-7). The classification is a judgement made after
+  the lag results were known. The dates come from key papers, not a systematic search (queue
+  item 58). The translational lag and all other results are unchanged.

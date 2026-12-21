@@ -212,18 +212,23 @@ def blocks(R):
            sl(g12, " log10 units", 4), g12.get("k"), g12.get("median_IC50_nM"),
            100 * (1 - 10 ** (g12.get("slope", 0))) if g12.get("slope") else 0))
 
+    cf = R["F_clinic_first"]
     B["signal_emergence"] = (
         "Pairing each preclinical capability with the first clinical readout that reports the "
         "matching endpoint gives a median lag of **%.1f years** (mean %.2f, range %d-%d, *k* = %d "
         "capability pairs). The lag is not shortening over the series (%s).\n\n"
-        "This lag covers only the step from bench to clinic. In five of the seven pairs with a "
+        "This lag covers only the step from bench to clinic. In %d of the %d pairs with a "
         "clinical readout, the problem had already been reported in patients before the preclinical "
-        "solution was published; the dates are given in the Discussion. The two exceptions are "
+        "solution was published, by a median of %.1f years (range %d-%d; Table 3). From that first "
+        "report to the clinical readout of a solution took a median of %.1f years (range %d-%d). The "
+        "remaining pairs were led by the bench: "
         "inhibition of wild-type EML4-ALK and the general potency gain of the second generation. "
         "The G1202R compound-mutation and ALK-over-TRK selectivity pairs are the two "
         "currently open at the clinical end, and both rest on conference-reported data."
         % (lag["median_lag_years"], lag["mean_lag_years"], lag["range"][0], lag["range"][1],
-           lag["k"], sl(R["F_lag_trend"], " years", 3)))
+           lag["k"], sl(R["F_lag_trend"], " years", 3),
+           cf["k_clinic_led"], cf["k_with_readout"], cf["median_response_years"], *cf["response_range"],
+           cf["median_full_cycle_years"], *cf["full_cycle_range"]))
 
     B["limitations_counts"] = (
         "%d of %d value-bearing rows (%.0f%%) still carry *Needs_PDF_Verification* or "
@@ -305,7 +310,7 @@ Preclinical rows score 0-4, one point each for randomisation of animals, blinded
 
 ### 2.5 Analysis
 
-Effect size is regressed on year of readout by ordinary and precision-weighted least squares, with Spearman correlations and Fisher-z intervals as a distribution-free check. Generational differences are tested by Kruskal-Wallis. The decline effect is tested within trials, by comparing the first and last data cut of each trial. Small-study effects are assessed by regressing logHR on its standard error. Rigor is entered as a moderator in a meta-regression of logHR on year, central review and log trial size. Translational lag is the difference in years between the first preclinical demonstration of a capability and the first clinical readout reporting it.
+Effect size is regressed on year of readout by ordinary and precision-weighted least squares, with Spearman correlations and Fisher-z intervals as a distribution-free check. Generational differences are tested by Kruskal-Wallis. The decline effect is tested within trials, by comparing the first and last data cut of each trial. Small-study effects are assessed by regressing logHR on its standard error. Rigor is entered as a moderator in a meta-regression of logHR on year, central review and log trial size. Translational lag is the difference in years between the first preclinical demonstration of a capability and the first clinical readout reporting it. Where the problem had been reported in patients before the preclinical solution was published, the year of that report is also recorded, and the pair is classed as clinic-led. Those dates come from key papers rather than a systematic search.
 
 All analyses are in `scripts/analyze_temporal_trends.py` and run directly against the live workbook, so every number below regenerates when the database changes.
 
@@ -376,7 +381,7 @@ The headline result is that this evidence base does **not** grow the way the sta
 **A bidirectional cycle led by the clinic.** The cycle has four steps. Clinical failure defines the molecular problem; preclinical work on mechanism and structure-guided design solves it; trials test the solution against the standard of care of the day; and longer survival on the new drug exposes the next problem. Five of the seven capability pairs with a clinical readout in section 3.7 fit this pattern, in that the problem was reported in patients before the preclinical solution was published:
 
 - *The L1196M gatekeeper mutation* was found in a patient relapsing on an ALK inhibitor in 2010 (PMID 20979473). Compounds covering it were published in 2011.
-- *Central nervous system progression.* Crizotinib was measured in a patient's cerebrospinal fluid in 2011 (PMID 21422405), as poor penetration became a concern. Intracranial activity of alectinib in animal models followed in 2014.
+- *Central nervous system progression.* In 2011, a patient whose brain metastases had progressed on crizotinib was found to have very little drug in the cerebrospinal fluid, about 0.3% of the plasma level (PMID 21422405, as reported in PMID 26342831). Intracranial activity of alectinib in animal models followed in 2014.
 - *G1202R.* Solvent-front mutations were described in crizotinib-resistant tumours in 2012 (PMID 22277784), and lorlatinib's activity against G1202R was published in 2015. Repeat biopsies then showed that G1202R becomes more frequent after second-generation inhibitors (PMID 27432227).
 - *Compound mutations* were found in 7 of 20 biopsies from patients whose disease had progressed on lorlatinib in 2018 (PMID 29650534). Potent inhibition of G1202R/L1196M was published in 2021.
 - *TRK-mediated neurotoxicity.* Central nervous system effects were reported in about 40% of patients on lorlatinib in 2019 (PMID 30890623). NVL-655, designed to avoid the TRK inhibition considered dose-limiting in the clinic, was published in 2024 (PMID 39269178).
@@ -399,7 +404,7 @@ Two limits apply. Compounding hazard ratios across trials is an indirect compari
 
 **Implications for the translatability crisis.** If this reading is right, part of the crisis is a problem of question selection as well as of rigor. Preclinical rigor reporting here is as poor as elsewhere and has not improved, yet translation has repeatedly succeeded. A plausible reason is that these experiments asked narrow questions about a target already validated in patients, with a molecular readout close to the clinical mechanism. Fields without a validated target, or without repeat sampling of patients when treatment fails, may not be able to copy the model directly. What they could adopt is its discipline: to study clinical failure systematically and let it set the preclinical question.
 
-Three cautions apply. The clinical origin dates above were assembled for this discussion from key papers, not extracted systematically, so they illustrate the cycle and do not test it. The capability pairs were chosen because a solution existed, so they cannot show how often solutions fail. Zotizalkib (TPX-0131) shows that they do: it was the first compound in the database with potent activity against G1202R compound mutations, but its phase 1 trial was terminated after 11 patients because of an adverse change in risk and benefit (NCT04849273). Finally, this is one oncogene-driven cancer with an unusually clear target, and there is no comparison field, so the link between clinic-led questions and successful translation remains a hypothesis.
+Three cautions apply. The clinical origin dates above (Table 3) were taken from key papers, not found by a systematic search, so they illustrate the cycle and do not test it. The capability pairs were chosen because a solution existed, so they cannot show how often solutions fail. Zotizalkib (TPX-0131) shows that they do: it was the first compound in the database with potent activity against G1202R compound mutations, but its phase 1 trial was terminated after 11 patients because of an adverse change in risk and benefit (NCT04849273). Finally, this is one oncogene-driven cancer with an unusually clear target, and there is no comparison field, so the link between clinic-led questions and successful translation remains a hypothesis.
 
 **Limitations.** <!-- AUTO:limitations_counts -->pending first build<!-- /AUTO:limitations_counts --> The capability pairs in section 3.7 are necessarily judgement calls about what counts as the first demonstration of a capability; they are tabulated explicitly so that readers can disagree with specific rows. Hazard ratios from trials with different comparators are not pooled, but they are plotted on one axis, which invites exactly the comparison the discussion warns against. Preclinical IC50 values are compared across papers and assay formats; within-paper fold-shifts are the more defensible quantity and are reported alongside.
 
@@ -553,7 +558,7 @@ def render_docx(text):
     doc.add_heading("Appendix: generated tables", 1)
     for fn, title in (("table1_clinical_randomised.md", "Table 1. Randomised clinical readouts"),
                       ("table2_preclinical_potency.md", "Table 2. Preclinical potency by compound"),
-                      ("table3_signal_emergence.md", "Table 3. Preclinical capability to clinical readout")):
+                      ("table3_signal_emergence.md", "Table 3. From clinical problem to preclinical solution to clinical readout")):
         path = os.path.join(TABDIR, fn)
         if not os.path.exists(path):
             continue

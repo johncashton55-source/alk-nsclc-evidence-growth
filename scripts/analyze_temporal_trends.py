@@ -592,47 +592,56 @@ plt.close(fig)
 # ============================================ F. translational signal emergence
 # A capability is dated by the first preclinical paper that demonstrates it and by
 # the first clinical readout that reports the matching endpoint for the same drug.
-LAG = [
-    {"capability": "Potent inhibition of wild-type EML4-ALK",
-     "preclinical_year": 2007, "preclinical_source": "Christensen/Zou 2007, crizotinib (PMID 18089725, 17483355)",
-     "clinical_year": 2010, "clinical_source": "Kwak 2010 NEJM, PROFILE 1001 (PMID 20979469)"},
-    {"capability": "Coverage of the L1196M gatekeeper mutation",
-     "preclinical_year": 2011, "preclinical_source": "Sakamoto 2011 alectinib; Katayama 2011 (PMID 21575866, 21502504)",
-     "clinical_year": 2013, "clinical_source": "Seto 2013 AF-001JP alectinib (PMID 23639470)"},
-    {"capability": "Second-generation potency gain over crizotinib in vitro",
-     "preclinical_year": 2014, "preclinical_source": "Friboulet 2014 ceritinib, 20-39x crizotinib (PMID 24675041)",
-     "clinical_year": 2017, "clinical_source": "ASCEND-4 first-line PFS 16.6 vs 8.1 months (PMID 28126333)"},
-    {"capability": "CNS penetration designed in (brain-to-plasma ratio reported)",
-     "preclinical_year": 2014, "preclinical_source": "Kodama 2014 alectinib intracranial models (PMID 25205428)",
-     "clinical_year": 2017, "clinical_source": "ALEX CNS progression HR 0.16 (PMID 28586279)"},
-    {"capability": "Coverage of the G1202R solvent-front mutation",
-     "preclinical_year": 2015, "preclinical_source": "Zou 2015 lorlatinib, G1202R pALK IC50 77-113 nM (PMID 26144315)",
-     "clinical_year": 2018, "clinical_source": "Solomon 2018 lorlatinib phase 2 (PMID 30413378)"},
-    {"capability": "Coverage of G1202R compound mutations",
-     "preclinical_year": 2021, "preclinical_source": "Murray 2021 TPX-0131, G1202R/L1196M IC50 0.7 nM (PMID 34158340)",
-     "clinical_year": 2025, "clinical_source": "ALKOVE-1 neladalkib, conference-reported (NCT05384626)"},
-    {"capability": "ALK-over-TRK selectivity to avoid CNS toxicity",
-     "preclinical_year": 2024, "preclinical_source": "Lin 2024 NVL-655, >=22x ALK over TRKB (PMID 39269178)",
-     "clinical_year": 2025, "clinical_source": "ALKOVE-1 tolerability, conference-reported (NCT05384626)"},
-    {"capability": "Targeted protein degradation of ALK fusions",
-     "preclinical_year": 2026, "preclinical_source": "Conery 2026 TRI-611 molecular glue degrader (PMID 42717093)",
-     "clinical_year": None, "clinical_source": "No clinical readout yet"},
-]
+# The pairs live in the Capability_Pairs tab. Clinical Problem Year is the year the problem
+# was reported in patients; it is filled only for pairs coded Led By = Clinic.
+def _yr(v):
+    v = num(v)
+    return int(v) if v else None
+
+
+if "Capability_Pairs" not in wb.sheetnames:
+    raise SystemExit("ALK_Evidence_Database.xlsx has no Capability_Pairs tab, which Table 3 and Fig. 6 need. "
+                     "Restore it from data in docs/data/reference_tabs.json or from git.")
+LAG = [{"capability": r["Capability"], "led_by": r.get("Led By"),
+        "problem_year": _yr(r.get("Clinical Problem Year")),
+        "problem_source": r.get("Clinical Problem Source"), "problem_pmid": r.get("Clinical Problem Pmid"),
+        "preclinical_year": _yr(r["Preclinical Year"]), "preclinical_source": r["Preclinical Source"],
+        "clinical_year": _yr(r.get("Clinical Readout Year")), "clinical_source": r["Clinical Readout Source"]}
+       for r in read_sheet(wb, "Capability_Pairs")]
 for L in LAG:
     L["lag_years"] = (L["clinical_year"] - L["preclinical_year"]) if L["clinical_year"] else None
+    L["response_years"] = (L["preclinical_year"] - L["problem_year"]) if L["problem_year"] else None
 lags = [L["lag_years"] for L in LAG if L["lag_years"] is not None]
 RES["F_signal_emergence"] = LAG
 RES["F_lag_summary"] = {"k": len(lags), "median_lag_years": float(np.median(lags)),
                         "mean_lag_years": round(float(np.mean(lags)), 2),
                         "range": [min(lags), max(lags)]}
 RES["F_lag_trend"] = ols([L["preclinical_year"] for L in LAG if L["lag_years"] is not None], lags)
+# the step before the lag: problem reported in patients -> preclinical solution published
+_led = [L for L in LAG if L["led_by"] == "Clinic" and L["response_years"] is not None and L["clinical_year"]]
+RES["F_clinic_first"] = {
+    "k_clinic_led": len(_led), "k_with_readout": len(lags),
+    "median_response_years": float(np.median([L["response_years"] for L in _led])),
+    "response_range": [min(L["response_years"] for L in _led), max(L["response_years"] for L in _led)],
+    "median_full_cycle_years": float(np.median([L["clinical_year"] - L["problem_year"] for L in _led])),
+    "full_cycle_range": [min(L["clinical_year"] - L["problem_year"] for L in _led),
+                         max(L["clinical_year"] - L["problem_year"] for L in _led)],
+    "note": "clinical problem dates come from key papers, not a systematic search"} if _led else {}
 table("table3_signal_emergence",
-      ["Capability", "First preclinical demonstration", "First clinical readout", "Lag (years)"],
-      [[L["capability"], "%s (%s)" % (L["preclinical_year"], L["preclinical_source"]),
+      ["Capability", "Problem first reported in patients", "First preclinical demonstration",
+       "Years, problem to solution", "First clinical readout", "Lag (years)"],
+      [[L["capability"],
+        ("%s (%s (PMID %s))" % (L["problem_year"], L["problem_source"], L["problem_pmid"])) if L["problem_year"]
+        else {"Bench": "Bench-led"}.get(L["led_by"], "Not assessed"),
+        "%s (%s)" % (L["preclinical_year"], L["preclinical_source"]),
+        L["response_years"] if L["response_years"] is not None else "-",
         ("%s (%s)" % (L["clinical_year"], L["clinical_source"])) if L["clinical_year"] else L["clinical_source"],
         L["lag_years"] if L["lag_years"] is not None else "open"] for L in LAG],
-      "Dates are the year of the publication or readout recorded in the database. "
-      "The last two rows rest on conference-reported clinical data and are provisional.")
+      "Dates are the year of the publication or readout recorded in the Capability_Pairs tab of the "
+      "database. Dates for problems reported in patients come from key papers, not a systematic "
+      "search, so earlier reports may exist. Bench-led: no clinical report set the problem. Lag is "
+      "from preclinical demonstration to clinical readout. The compound-mutation and TRK-selectivity "
+      "readouts are conference-reported and provisional.")
 
 fig, ax = plt.subplots(figsize=(8.4, 4.2))
 for i, L in enumerate(LAG):

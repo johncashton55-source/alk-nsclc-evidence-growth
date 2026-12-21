@@ -437,67 +437,107 @@
  "F_signal_emergence": [
   {
    "capability": "Potent inhibition of wild-type EML4-ALK",
+   "led_by": "Bench",
+   "problem_year": null,
+   "problem_source": null,
+   "problem_pmid": null,
    "preclinical_year": 2007,
    "preclinical_source": "Christensen/Zou 2007, crizotinib (PMID 18089725, 17483355)",
    "clinical_year": 2010,
    "clinical_source": "Kwak 2010 NEJM, PROFILE 1001 (PMID 20979469)",
-   "lag_years": 3
+   "lag_years": 3,
+   "response_years": null
   },
   {
    "capability": "Coverage of the L1196M gatekeeper mutation",
+   "led_by": "Clinic",
+   "problem_year": 2010,
+   "problem_source": "Choi 2010 NEJM, mutations at relapse on an ALK inhibitor",
+   "problem_pmid": "20979473",
    "preclinical_year": 2011,
    "preclinical_source": "Sakamoto 2011 alectinib; Katayama 2011 (PMID 21575866, 21502504)",
    "clinical_year": 2013,
    "clinical_source": "Seto 2013 AF-001JP alectinib (PMID 23639470)",
-   "lag_years": 2
+   "lag_years": 2,
+   "response_years": 1
   },
   {
    "capability": "Second-generation potency gain over crizotinib in vitro",
+   "led_by": "Bench",
+   "problem_year": null,
+   "problem_source": null,
+   "problem_pmid": null,
    "preclinical_year": 2014,
    "preclinical_source": "Friboulet 2014 ceritinib, 20-39x crizotinib (PMID 24675041)",
    "clinical_year": 2017,
    "clinical_source": "ASCEND-4 first-line PFS 16.6 vs 8.1 months (PMID 28126333)",
-   "lag_years": 3
+   "lag_years": 3,
+   "response_years": null
   },
   {
    "capability": "CNS penetration designed in (brain-to-plasma ratio reported)",
+   "led_by": "Clinic",
+   "problem_year": 2011,
+   "problem_source": "Costa 2011 JCO, crizotinib in cerebrospinal fluid",
+   "problem_pmid": "21422405",
    "preclinical_year": 2014,
    "preclinical_source": "Kodama 2014 alectinib intracranial models (PMID 25205428)",
    "clinical_year": 2017,
    "clinical_source": "ALEX CNS progression HR 0.16 (PMID 28586279)",
-   "lag_years": 3
+   "lag_years": 3,
+   "response_years": 3
   },
   {
    "capability": "Coverage of the G1202R solvent-front mutation",
+   "led_by": "Clinic",
+   "problem_year": 2012,
+   "problem_source": "Katayama 2012 Sci Transl Med, crizotinib-resistant tumours",
+   "problem_pmid": "22277784",
    "preclinical_year": 2015,
    "preclinical_source": "Zou 2015 lorlatinib, G1202R pALK IC50 77-113 nM (PMID 26144315)",
    "clinical_year": 2018,
    "clinical_source": "Solomon 2018 lorlatinib phase 2 (PMID 30413378)",
-   "lag_years": 3
+   "lag_years": 3,
+   "response_years": 3
   },
   {
    "capability": "Coverage of G1202R compound mutations",
+   "led_by": "Clinic",
+   "problem_year": 2018,
+   "problem_source": "Yoda 2018 Cancer Discov, biopsies after lorlatinib",
+   "problem_pmid": "29650534",
    "preclinical_year": 2021,
    "preclinical_source": "Murray 2021 TPX-0131, G1202R/L1196M IC50 0.7 nM (PMID 34158340)",
    "clinical_year": 2025,
    "clinical_source": "ALKOVE-1 neladalkib, conference-reported (NCT05384626)",
-   "lag_years": 4
+   "lag_years": 4,
+   "response_years": 3
   },
   {
    "capability": "ALK-over-TRK selectivity to avoid CNS toxicity",
+   "led_by": "Clinic",
+   "problem_year": 2019,
+   "problem_source": "Bauer 2019 Oncologist, lorlatinib adverse events",
+   "problem_pmid": "30890623",
    "preclinical_year": 2024,
    "preclinical_source": "Lin 2024 NVL-655, >=22x ALK over TRKB (PMID 39269178)",
    "clinical_year": 2025,
    "clinical_source": "ALKOVE-1 tolerability, conference-reported (NCT05384626)",
-   "lag_years": 1
+   "lag_years": 1,
+   "response_years": 5
   },
   {
    "capability": "Targeted protein degradation of ALK fusions",
+   "led_by": "Not assessed",
+   "problem_year": null,
+   "problem_source": null,
+   "problem_pmid": null,
    "preclinical_year": 2026,
    "preclinical_source": "Conery 2026 TRI-611 molecular glue degrader (PMID 42717093)",
    "clinical_year": null,
    "clinical_source": "No clinical readout yet",
-   "lag_years": null
+   "lag_years": null,
+   "response_years": null
   }
  ],
  "F_lag_summary": {
@@ -519,5 +559,20 @@
   "r2": 0.055,
   "ci_lo": -0.17957,
   "ci_hi": 0.10198
+ },
+ "F_clinic_first": {
+  "k_clinic_led": 5,
+  "k_with_readout": 7,
+  "median_response_years": 3.0,
+  "response_range": [
+   1,
+   5
+  ],
+  "median_full_cycle_years": 6.0,
+  "full_cycle_range": [
+   3,
+   7
+  ],
+  "note": "clinical problem dates come from key papers, not a systematic search"
  }
 }
