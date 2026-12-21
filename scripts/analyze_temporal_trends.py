@@ -130,8 +130,23 @@ CLIN = read_sheet(wb, "Clinical_Trials")
 PRE = read_sheet(wb, "Preclinical_Studies")
 for r in CLIN:
     r["_year"] = num(r.get("Year Readout"))
+    # Log Hr / Se Log Hr are added by build_workbook.py. Rows that arrive by any other
+    # route - notably an export from the curation app - carry only the raw HR and its
+    # interval, so derive the transform here rather than silently dropping the row from
+    # every hazard-ratio model. Ci Width is respected where given (INSPIRE reports 98.02%).
     r["_loghr"] = num(r.get("Log Hr"))
     r["_se"] = num(r.get("Se Log Hr"))
+    if r["_loghr"] is None:
+        _hr = num(r.get("Hr Pfs"))
+        if _hr is not None and _hr > 0:
+            r["_loghr"] = math.log(_hr)
+            r["_loghr_derived"] = True
+    if r["_se"] is None:
+        _lo, _hi = num(r.get("Hr Lo")), num(r.get("Hr Hi"))
+        _w = num(r.get("Ci Width")) or 95.0
+        _z = {90.0: 1.645, 95.0: 1.96, 98.0: 2.326, 98.02: 2.33, 99.0: 2.576}.get(_w, 1.96)
+        if _lo is not None and _hi is not None and _lo > 0 and _hi > 0:
+            r["_se"] = (math.log(_hi) - math.log(_lo)) / (2 * _z)
     r["_gen"] = (r.get("Generation") or "").strip()
     r["_rand"] = (r.get("Randomised") or "").strip() == "Yes"
     r["_blindread"] = (r.get("Assessor") or "").upper().startswith(("BICR", "BIRC", "IRC", "IRR"))
@@ -171,7 +186,7 @@ RES["verification"] = vc
 ADJ = [r for r in CLIN if str(r.get("Line", "")).strip() == "Adjuvant"]
 ADV = [r for r in CLIN if str(r.get("Line", "")).strip() != "Adjuvant"]
 RES["A_adjuvant_rows_excluded"] = {
-    "k": len(ADJ), "trials": sorted({r.get("Trial") for r in ADJ}),
+    "k": len(ADJ), "trials": sorted({str(r.get("Trial") or "") for r in ADJ}),
     "reason": "endpoint is disease-free survival in resected disease, not PFS in advanced disease"}
 hr = [r for r in ADV if r["_loghr"] is not None and r["_year"]]
 RES["A_loghr_vs_year"] = ols([r["_year"] for r in hr], [r["_loghr"] for r in hr])
@@ -423,12 +438,12 @@ for d in sorted({r.get("Drug") for r in PRE if r.get("Drug")}):
     w = [r["_ic50"] for r in s if str(r.get("Target", "")).upper().startswith("WT")]
     g = [r["_ic50"] for r in s if str(r.get("Target", "")).strip() == "G1202R"]
     c = [r["_ic50"] for r in s if "/" in str(r.get("Target", "")) and "G1202R" in str(r.get("Target", ""))]
-    drug_rows.append([d, s[0].get("Drug Generation", ""), len(s),
+    drug_rows.append([d, str(s[0].get("Drug Generation") or ""), len(s),
                       round(float(np.median(w)), 2) if w else None,
                       round(float(np.median(g)), 2) if g else None,
                       round(float(np.median(g)) / float(np.median(w)), 1) if w and g else None,
                       round(float(np.median(c)), 2) if c else None])
-drug_rows.sort(key=lambda r: (r[1], r[0]))
+drug_rows.sort(key=lambda r: (str(r[1] or ""), str(r[0] or "")))
 table("table2_preclinical_potency",
       ["Drug", "Generation", "Comparisons (k)", "Median IC50 wild-type (nM)",
        "Median IC50 G1202R (nM)", "G1202R fold-shift", "Median IC50 G1202R compound (nM)"],
@@ -550,7 +565,7 @@ table("table1_clinical_randomised",
         r.get("Pfs Exp"), r.get("Pfs Ctrl"),
         "%s (%s-%s)" % (r.get("Hr Pfs"), r.get("Hr Lo"), r.get("Hr Hi")),
         r.get("Log Hr"), r.get("Se Log Hr"), r.get("Year Readout"), r.get("Verification")]
-       for r in sorted(hr, key=lambda x: (x["_gen"], x["_year"]))],
+       for r in sorted(hr, key=lambda x: (str(x["_gen"] or ""), x["_year"] or 0))],
       "Randomised readouts with an extractable hazard ratio. Successive data cuts of one trial "
       "appear as separate rows and are not independent.")
 
