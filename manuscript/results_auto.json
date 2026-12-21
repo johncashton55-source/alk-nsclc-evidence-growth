@@ -204,19 +204,19 @@
   "2015-2018": {
    "k": 18,
    "randomised_pct": 33.3,
-   "central_review_pct": 55.6,
+   "central_review_pct": 61.1,
    "median_N": 173
   },
   "2019-2022": {
    "k": 20,
    "randomised_pct": 45.0,
-   "central_review_pct": 50.0,
+   "central_review_pct": 55.0,
    "median_N": 154
   },
   "2023-2027": {
    "k": 22,
    "randomised_pct": 54.5,
-   "central_review_pct": 40.9,
+   "central_review_pct": 50.0,
    "median_N": 192
   }
  },
@@ -233,24 +233,24 @@
  },
  "C_meta_regression_logHR": {
   "intercept": {
-   "beta": -3.6135,
-   "se": 2.2142,
-   "p": 0.1286
+   "beta": -3.6517,
+   "se": 2.1376,
+   "p": 0.1133
   },
   "year_since_2010": {
-   "beta": -0.0137,
-   "se": 0.0267,
-   "p": 0.6171
+   "beta": -0.0138,
+   "se": 0.0275,
+   "p": 0.6238
   },
   "central_review": {
-   "beta": 0.0218,
-   "se": 0.2416,
-   "p": 0.9295
+   "beta": 0.0157,
+   "se": 0.2474,
+   "p": 0.9504
   },
   "log_N": {
-   "beta": 0.518,
-   "se": 0.4,
-   "p": 0.2197
+   "beta": 0.5256,
+   "se": 0.3819,
+   "p": 0.1939
   },
   "k": 16
  },

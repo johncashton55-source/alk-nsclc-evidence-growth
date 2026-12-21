@@ -162,7 +162,10 @@ for r in CLIN:
             r["_se"] = (math.log(_hi) - math.log(_lo)) / (2 * _z)
     r["_gen"] = (r.get("Generation") or "").strip()
     r["_rand"] = (r.get("Randomised") or "").strip() == "Yes"
-    r["_blindread"] = (r.get("Assessor") or "").upper().startswith(("BICR", "BIRC", "IRC", "IRR"))
+    # Trials name independent central review differently. A mixed label such as
+    # "Investigator/BICR" counts as investigator until the recorded value is traced.
+    r["_blindread"] = (r.get("Assessor") or "").upper().startswith(
+        ("BICR", "BIRC", "IRC", "IRR", "ICR", "IRF"))
     r["_n"] = num(r.get("N Total"))
     r["_orr"] = num(r.get("Orr Exp"))
     r["_pfs"] = num(r.get("Pfs Exp"))

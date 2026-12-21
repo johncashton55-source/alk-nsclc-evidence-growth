@@ -140,3 +140,10 @@ than resolved — if the three routes disagree, that is the finding.
   non-significant and the hazard-ratio results are unchanged. With the six unsettled rows
   above moved to their alternative years, the PFS slope is 1.31 months/year (p < 0.001). The
   year of the ASCEND-1 values is also unconfirmed.
+- **21 Dec 2026** — coding correction. The labels ICR and IRF also mean independent central
+  review but were counted as investigator assessment (J-ALEX and both lorlatinib China rows).
+  Mixed labels were traced to the recorded value: ASCEND-7 and dirozalkib are investigator,
+  and the PROFILE 1014 brain-metastasis subgroup is central review, inferred from the trial's
+  primary endpoint. ELEVATE and ALKOVE-1 could not be traced and count as investigator.
+  Central review in 2015-2018, 2019-2022 and 2023-2027 changed from 56%, 50% and 41% to 61%,
+  55% and 50%. In the meta-regression, central review changed from p = 0.930 to p = 0.950.

@@ -106,9 +106,9 @@ Within trials reporting more than one data cut of the same population (*k* = 3),
 
 ### 3.4 Rigor over time, and as a moderator
 
-<!-- AUTO:rigor -->Clinical design rigor by era of readout: 2010-2014, 40% randomised, 40% central review, median *N* = 343; 2015-2018, 33% randomised, 56% central review, median *N* = 173; 2019-2022, 45% randomised, 50% central review, median *N* = 154; 2023-2027, 54% randomised, 41% central review, median *N* = 192. Trial size changed by -11.9 patients per year (95% CI -22.4 to -1.4; *p* = 0.029), so the field is running **smaller**, not larger, trials as it matures.
+<!-- AUTO:rigor -->Clinical design rigor by era of readout: 2010-2014, 40% randomised, 40% central review, median *N* = 343; 2015-2018, 33% randomised, 61% central review, median *N* = 173; 2019-2022, 45% randomised, 55% central review, median *N* = 154; 2023-2027, 54% randomised, 50% central review, median *N* = 192. Trial size changed by -11.9 patients per year (95% CI -22.4 to -1.4; *p* = 0.029), so the field is running **smaller**, not larger, trials as it matures.
 
-In a meta-regression of log hazard ratio on year, blinded central review and log trial size (*k* = 16), none of the moderators reached significance: year *p* = 0.617, central review *p* = 0.929, log *N* *p* = 0.220. Open-label design is near-universal in this literature, so the usual blinding contrast is unavailable; independent central review is the only workable proxy and it does not predict effect size here.
+In a meta-regression of log hazard ratio on year, blinded central review and log trial size (*k* = 16), none of the moderators reached significance: year *p* = 0.624, central review *p* = 0.950, log *N* *p* = 0.194. Open-label design is near-universal in this literature, so the usual blinding contrast is unavailable; independent central review is the only workable proxy and it does not predict effect size here.
 
 Preclinical reporting is markedly weaker and is **not improving**. Across 22 papers contributing potency or efficacy values, 27% reported randomisation of animals, 4% reported any blinding of outcome assessment and 4% reported a sample-size calculation. The paper-level rigor score changed by -0.017 points per year (95% CI -0.085 to 0.050; *p* = 0.621).<!-- /AUTO:rigor -->
 
