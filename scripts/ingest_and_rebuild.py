@@ -336,8 +336,10 @@ def normalise(raw, cols, existing, batch, queue):
             row[gcol] = gen_for(t, c, existing) or row.get(gcol) or ""
         if blank(row.get(gcol)):
             row.pop(gcol, None)
-    if t == "clinical" and blank(row.get("Trial")) and blank(row.get("Nct")):
-        errors.append("no trial name or NCT number")
+    # Same rule as the app: accept, name the trial after the source, and say so.
+    if t == "clinical" and blank(row.get("Trial")) and blank(row.get("Nct")) and not blank(row.get("Drug")):
+        row["Trial"] = str(row["Source"]) if not blank(row.get("Source")) else "%s (trial not named)" % row["Drug"]
+        warnings.append('no trial name or NCT number; Trial set to "%s", so edit it in the workbook' % row["Trial"])
     if not blank(row.get("Nct")):
         row["Nct"] = re.sub(r"\s+", "", str(row["Nct"])).upper()
         if not re.match(r"^NCT\d{8}$", row["Nct"]):
