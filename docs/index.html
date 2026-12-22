@@ -92,6 +92,13 @@ header a.navbtn:hover{background:rgba(255,255,255,.22)}
 .ireport{font-size:12.5px;margin-top:10px;white-space:pre-wrap}
 .ireport:empty{display:none}
 .ireport .bad{color:#a0321f}.ireport .ok{color:#1d6b4c}
+.ibanner{display:none;border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:14px;border:1px solid}
+.ibanner.on{display:block}
+.ibanner.ok{background:#e3f5ea;border-color:#7cc49a;color:#14532d}
+.ibanner.none{background:#fff8e6;border-color:#f0d89a;color:#6b4e07}
+.ibanner.err{background:#fdeceb;border-color:#f1b6b0;color:#7f1d1d}
+.ibanner button{float:right;background:none;border:0;font-size:16px;cursor:pointer;color:inherit;line-height:1}
+.pane.fileover{outline:3px dashed #2f8f6f;outline-offset:-6px}
 .sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
 .sumgrid table{font-size:12px}
 .sumgrid th{position:static}
@@ -135,11 +142,12 @@ header a.navbtn:hover{background:rgba(255,255,255,.22)}
 
 <!-- ========================================================== EXTRACT -->
 <section class="pane" id="pane-extract">
+  <div class="ibanner" data-bundle-banner role="status"></div>
   <div class="note"><strong>Your PDFs never leave this machine.</strong> They are parsed in the browser by PDF.js.
     Nothing is uploaded unless you deliberately turn on the optional AI assist below and supply your own API key.</div>
   <div class="card">
     <h2>Import a bundle from the PDF extractor</h2>
-    <p class="hint">Bundles come from the <a href="./alk_pdf_extractor.html">PDF extractor</a>. Every record must carry its
+    <p class="hint">Drop a <code>.json</code> bundle anywhere on this tab, including the PDF box below. Bundles come from the <a href="./alk_pdf_extractor.html">PDF extractor</a>. Every record must carry its
       verbatim quotation. Drug names are put into INN form, log HR, its SE and IC50 fold-shift are computed, duplicates are
       skipped, and any queue item a record answers is marked Done.</p>
     <div class="bdrop" data-bundle-drop><strong>Drop Extracted Bundle (.json / .txt)</strong><br>
@@ -239,10 +247,11 @@ header a.navbtn:hover{background:rgba(255,255,255,.22)}
 
 <!-- =============================================================== DB -->
 <section class="pane" id="pane-db">
+  <div class="ibanner" data-bundle-banner role="status"></div>
   <div class="card">
     <h2>Import a bundle</h2>
     <div class="bdrop" data-bundle-drop><strong>Drop Extracted Bundle (.json / .txt)</strong><br>
-      <span class="kv">Rows are checked, de-duplicated and added to Clinical_Trials or Preclinical_Studies below</span>
+      <span class="kv">or drop it anywhere on this tab. Rows are checked, de-duplicated and added to Clinical_Trials or Preclinical_Studies below</span>
       <input type="file" accept=".json,.txt" multiple hidden></div>
     <div class="ireport" data-bundle-report></div>
   </div>
@@ -455,8 +464,9 @@ const drop=$('#drop');
 drop.onclick=()=>$('#file').click();
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('over');};
 drop.ondragleave=()=>drop.classList.remove('over');
-drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files[0])readFile(e.dataTransfer.files[0]);};
-$('#file').onchange=e=>{if(e.target.files[0])readFile(e.target.files[0]);};
+drop.ondrop=e=>{e.preventDefault();e.stopPropagation();drop.classList.remove('over');
+  if(e.dataTransfer.files.length)routeFiles([...e.dataTransfer.files],true);};
+$('#file').onchange=e=>{if(e.target.files.length)routeFiles([...e.target.files],true);e.target.value='';};
 
 async function readFile(f){
   PDFNAME=f.name;
@@ -876,7 +886,10 @@ function normaliseRecord(raw,batch){
     if(!row[gcol]||/^multi$/i.test(row[gcol]))row[gcol]=genFor(t,c)||row[gcol]||'';
     if(!row[gcol])delete row[gcol];
   }
-  if(t==='clinical'&&!row.Trial&&!row.Nct)errors.push('no trial name or NCT number');
+  if(t==='clinical'&&!row.Trial&&!row.Nct&&row.Drug){
+    row.Trial=row.Source?String(row.Source):row.Drug+' (trial not named)';
+    warnings.push('no trial name or NCT number; Trial set to "'+row.Trial+'", so edit it before exporting');
+  }
   if(row.Nct){row.Nct=String(row.Nct).toUpperCase().replace(/\s+/g,'');
     if(!/^NCT\d{8}$/.test(row.Nct))errors.push('NCT number "'+row.Nct+'" is not NCT + 8 digits');}
   NUMERIC.forEach(h=>{
@@ -941,18 +954,56 @@ async function importBundleFiles(files){
     (doneQ.size?` Queue item(s) marked Done: ${[...doneQ].map(k=>'#'+esc(k)).join(', ')}.`:'')+
     (added.clinical+added.preclinical?' Export the workbook from tab 4 to keep them.':'');
   $$('[data-bundle-report]').forEach(el=>el.innerHTML=head+(report.length?'\n'+report.join('\n'):''));
+  const n=added.clinical+added.preclinical, names=files.map(f=>esc(f.name)).join(', ');
+  const kind=n?'ok':(bad||!files.length?'err':'none');
+  const msg=n?`&#10004; <strong>Imported ${n} row(s)</strong> from ${names}: ${added.clinical} into Clinical trials, `+
+      `${added.preclinical} into Preclinical studies.`+(doneQ.size?` Queue item(s) ${[...doneQ].map(k=>'#'+esc(k)).join(', ')} marked Done.`:'')+
+      (dup||bad?` ${dup} duplicate(s) skipped, ${bad} rejected (details below).`:'')
+    :bad?`<strong>Nothing imported</strong> from ${names}: ${bad} record(s) rejected, ${dup} duplicate(s). See the details below.`
+    :`<strong>Nothing new</strong> in ${names}: all ${dup} record(s) are already in the database.`;
+  $$('[data-bundle-banner]').forEach(b=>{b.className='ibanner on '+kind;
+    b.innerHTML='<button type="button" aria-label="Dismiss">&times;</button>'+msg;
+    b.querySelector('button').onclick=()=>$$('[data-bundle-banner]').forEach(x=>x.className='ibanner');});
+  const vis=$('.pane.on [data-bundle-banner]'); if(vis)vis.scrollIntoView({behavior:'smooth',block:'start'});
   if(added.clinical+added.preclinical){
     $('#dbTable').value=added.clinical?'clinical':'preclinical'; renderDB();
   }
   toast(`Imported ${added.clinical+added.preclinical} row(s)`);
 }
+// .json is always a bundle. A .txt is a bundle if it parses as one, otherwise (on the PDF box) a document.
+async function routeFiles(files,allowDoc){
+  const bundles=[], docs=[];
+  for(const f of files){
+    const n=f.name.toLowerCase();
+    if(n.endsWith('.json'))bundles.push(f);
+    else if(n.endsWith('.txt')){
+      let ok=false; try{ok=parseBundle(await f.text()).some(r=>r&&typeof r==='object');}catch(e){}
+      (ok?bundles:docs).push(f);
+    } else docs.push(f);
+  }
+  if(bundles.length)importBundleFiles(bundles);
+  if(docs.length){if(allowDoc)readFile(docs[0]);else toast('Only .json or .txt bundles can be dropped here');}
+}
+// A file dropped anywhere on tab 2 or tab 3 is handled, instead of the browser opening it.
+['pane-extract','pane-db'].forEach(id=>{
+  const p=$('#'+id); let depth=0;
+  p.addEventListener('dragenter',e=>{if(e.dataTransfer.types.includes('Files')){depth++;p.classList.add('fileover');}});
+  p.addEventListener('dragleave',()=>{if(--depth<=0){depth=0;p.classList.remove('fileover');}});
+  p.addEventListener('dragover',e=>e.preventDefault());
+  p.addEventListener('drop',e=>{e.preventDefault();depth=0;p.classList.remove('fileover');
+    if(e.dataTransfer.files.length)routeFiles([...e.dataTransfer.files],id==='pane-extract');});
+});
+window.addEventListener('dragover',e=>e.preventDefault());
+window.addEventListener('drop',e=>e.preventDefault());
 $$('[data-bundle-drop]').forEach(z=>{
   const inp=z.querySelector('input');
   z.onclick=e=>{if(e.target!==inp)inp.click();};
   z.ondragover=e=>{e.preventDefault();z.classList.add('over');};
   z.ondragleave=()=>z.classList.remove('over');
-  z.ondrop=e=>{e.preventDefault();z.classList.remove('over');if(e.dataTransfer.files.length)importBundleFiles([...e.dataTransfer.files]);};
-  inp.onchange=()=>{if(inp.files.length)importBundleFiles([...inp.files]);inp.value='';};
+  z.ondrop=e=>{e.preventDefault();e.stopPropagation();z.classList.remove('over');
+    $$('.pane').forEach(p=>p.classList.remove('fileover'));
+    if(e.dataTransfer.files.length)routeFiles([...e.dataTransfer.files],false);};
+  inp.onchange=()=>{if(inp.files.length)routeFiles([...inp.files],false);inp.value='';};
 });
 
 // --------------------------------------------------------- live summary
