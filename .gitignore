@@ -9,6 +9,10 @@ scripts/lib/
 *.pdf
 !manuscript/figures/*.pdf
 pdf_inbox/
+# Extractor bundles, backups and processed bundles stay local (scripts/ingest_and_rebuild.py)
+alk_extracted_bundle*
+incoming/*
+!incoming/README.md
 
 # Python
 __pycache__/

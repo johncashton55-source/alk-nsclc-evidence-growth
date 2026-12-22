@@ -11,6 +11,7 @@ Methods follow the CB2 temporal meta-analysis blueprint
 2025 *Biochemical Pharmacology* ALK review plus PubMed, ClinicalTrials.gov and Europe PMC.
 
 **Curation app:** https://johncashton55-source.github.io/alk-nsclc-evidence-growth/
+**PDF extractor:** https://johncashton55-source.github.io/alk-nsclc-evidence-growth/alk_pdf_extractor.html
 
 ## What is in here
 
@@ -18,6 +19,8 @@ Methods follow the CB2 temporal meta-analysis blueprint
 ALK_Evidence_Database.xlsx     the master workbook — 7 sheets, the single source of truth
 data/*.json                    canonical seed rows (clinical, preclinical)
 docs/index.html                the GitHub Pages curation app (queue, PDF extractor, database, export)
+docs/alk_pdf_extractor.html    companion extractor: PDF -> verbatim-quoted records -> alk_extracted_bundle.json/.txt
+incoming/                      drop extractor bundles here for scripts/ingest_and_rebuild.py (local only)
 docs/data/*.json               what the app loads at startup
 scripts/                       seeding, workbook build, analysis, manuscript build, sync
 manuscript/working_manuscript.md   hand-written prose + auto-updated AUTO blocks
@@ -70,7 +73,39 @@ export PYTHONPATH=scripts/lib
 export PYTHONIOENCODING=utf-8      # Windows: otherwise cp1252 breaks on printing
 ```
 
-## The loop
+## One step: `ingest_and_rebuild.py`
+
+Whenever you have saved a new `ALK_Evidence_Database.xlsx` (exported from the app), or have
+extractor bundles (`alk_extracted_bundle*.json` / `.txt`) in this folder or in `incoming/`:
+
+```bash
+python scripts/ingest_and_rebuild.py              # merge bundles, rebuild everything, sync docs/data/
+python scripts/ingest_and_rebuild.py --dry-run    # check the bundles and report, change nothing
+python scripts/ingest_and_rebuild.py --no-rebuild # merge into the workbook only
+```
+
+It puts `scripts/lib` on the path itself. For each bundle record it
+
+- requires a non-empty verbatim `quote` (rejected otherwise);
+- converts the drug name to its INN (`NVL-655` -> Neladalkib, `TPX-0131` -> Zotizalkib) and fills a
+  missing generation from the rows already in the table;
+- range-checks numbers and rejects an HR that lies outside its own CI;
+- computes `Log Hr` and `Se Log Hr` (respecting `Ci Width`), and a missing `Fold Vs Wt` from the
+  wild-type IC50 for the same drug, paper and assay;
+- skips duplicates: a record that matches an existing row's study identity and every value it gives.
+
+New rows are appended to `Clinical_Trials` / `Preclinical_Studies`, the queue items they name are set
+to `Done`, and the workbook is backed up to `incoming/backups/` first. Fully accepted bundles move to
+`incoming/processed/`; a bundle with rejected records stays put so it can be fixed and re-run. It then
+runs `analyze_temporal_trends.py`, `build_manuscript.py --no-analysis` and `sync_from_workbook.py`,
+so the figures, tables, regressions, the `.docx` and `docs/data/` all reflect the merged workbook.
+Close the workbook in Excel first.
+
+The same checks run in the browser when a bundle is dropped on tab 2 or tab 3 of the app, which adds
+the rows to the browser's copy of the database, marks the matching queue items `Done`, and recomputes
+the live summary (generation averages, lag statistics) on tab 3.
+
+## The loop (step by step)
 
 1. **Curate.** Open the app, work the queue, drop in a PDF, capture the source sentence,
    add rows. Everything is held in that browser until exported.
@@ -101,6 +136,7 @@ export PYTHONIOENCODING=utf-8      # Windows: otherwise cp1252 breaks on printin
 | `analyze_temporal_trends.py` | Reads the workbook, runs sections A–F, writes figures, tables and `manuscript/results_auto.json`. |
 | `build_manuscript.py` | Runs the analysis (`--no-analysis` to skip), updates the `AUTO` blocks, renders the `.docx`. |
 | `sync_from_workbook.py` | Workbook → `data/` and `docs/data/`. The non-destructive direction. |
+| `ingest_and_rebuild.py` | Merges extractor bundles into the workbook (validated, de-duplicated), then runs the analysis, manuscript build and sync. |
 
 The two seed scripts and `build_workbook.py` regenerate from source and will overwrite
 rows added through the app. Once curation has started, `sync_from_workbook.py` is the

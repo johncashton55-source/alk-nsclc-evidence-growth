@@ -82,6 +82,20 @@ a{color:var(--accent2)}
 .kv{font-size:12px;color:var(--muted)}
 .counts span{display:inline-block;margin-right:14px}
 .quote{font-size:11.5px;color:#444;max-width:420px}
+header a.navbtn{color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);
+  padding:5px 12px;border-radius:5px;text-decoration:none;font-size:12.5px;font-weight:600;align-self:center}
+header a.navbtn:hover{background:rgba(255,255,255,.22)}
+.bdrop{border:2px dashed #2f8f6f;border-radius:10px;padding:22px;text-align:center;background:#f3fbf7;
+  cursor:pointer;color:#1d5c47}
+.bdrop strong{font-size:15px}
+.bdrop.over{background:#dcf3e8;border-color:#1d7a58}
+.ireport{font-size:12.5px;margin-top:10px;white-space:pre-wrap}
+.ireport:empty{display:none}
+.ireport .bad{color:#a0321f}.ireport .ok{color:#1d6b4c}
+.sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.sumgrid table{font-size:12px}
+.sumgrid th{position:static}
+.big{font-size:20px;font-weight:600;color:var(--accent)}
 </style>
 </head>
 <body>
@@ -89,6 +103,7 @@ a{color:var(--accent2)}
   <h1>ALK&#8209;positive NSCLC &mdash; Evidence Growth Curation</h1>
   <span class="sub">Preclinical &harr; clinical temporal database</span>
   <span class="stats" id="headStats"></span>
+  <a class="navbtn" href="./alk_pdf_extractor.html">Open PDF Extractor</a>
 </header>
 <nav>
   <button class="on" data-pane="queue">1. Queue &amp; paper finder</button>
@@ -122,6 +137,16 @@ a{color:var(--accent2)}
 <section class="pane" id="pane-extract">
   <div class="note"><strong>Your PDFs never leave this machine.</strong> They are parsed in the browser by PDF.js.
     Nothing is uploaded unless you deliberately turn on the optional AI assist below and supply your own API key.</div>
+  <div class="card">
+    <h2>Import a bundle from the PDF extractor</h2>
+    <p class="hint">Bundles come from the <a href="./alk_pdf_extractor.html">PDF extractor</a>. Every record must carry its
+      verbatim quotation. Drug names are put into INN form, log HR, its SE and IC50 fold-shift are computed, duplicates are
+      skipped, and any queue item a record answers is marked Done.</p>
+    <div class="bdrop" data-bundle-drop><strong>Drop Extracted Bundle (.json / .txt)</strong><br>
+      <span class="kv">alk_extracted_bundle.json or .txt, or click to choose one</span>
+      <input type="file" accept=".json,.txt" multiple hidden></div>
+    <div class="ireport" data-bundle-report></div>
+  </div>
   <div class="card">
     <h2>Drop a PDF</h2>
     <p class="hint">Then search the text for the numbers you need, select a sentence, and capture it as the
@@ -214,6 +239,20 @@ a{color:var(--accent2)}
 
 <!-- =============================================================== DB -->
 <section class="pane" id="pane-db">
+  <div class="card">
+    <h2>Import a bundle</h2>
+    <div class="bdrop" data-bundle-drop><strong>Drop Extracted Bundle (.json / .txt)</strong><br>
+      <span class="kv">Rows are checked, de-duplicated and added to Clinical_Trials or Preclinical_Studies below</span>
+      <input type="file" accept=".json,.txt" multiple hidden></div>
+    <div class="ireport" data-bundle-report></div>
+  </div>
+  <div class="card">
+    <h2>Live summary</h2>
+    <p class="hint">Recomputed in this browser from the seeded rows plus yours, whenever a row is added, imported or deleted.
+      It follows the analysis script's rules: adjuvant readouts are left out, and hazard ratios are averaged on the log
+      scale with one row per registration. The manuscript's figures still come from <code>scripts/ingest_and_rebuild.py</code>.</p>
+    <div id="summary" class="sumgrid"></div>
+  </div>
   <div class="card">
     <h2>Cumulative database</h2>
     <p class="hint">Seeded rows plus everything you add. Edits are kept in this browser until you export.</p>
@@ -320,8 +359,10 @@ async function boot(){
   load();
   const [c,p,q]=await Promise.all(['clinical','preclinical','queue'].map(
     n=>fetch('data/'+n+'.json').then(r=>r.json()).catch(()=>[])));
-  SEED={clinical:c,preclinical:p,queue:q};
+  SEED={clinical:c,preclinical:p,queue:q,ref:{}};
   renderQueue(); buildForm(); renderDB(); stats();
+  // Capability_Pairs (for the lag statistics) is not needed to start, so load it after.
+  fetch('data/reference_tabs.json').then(r=>r.json()).then(j=>{SEED.ref=j||{};renderSummary();}).catch(()=>{});
 }
 const all=t=>SEED[t].concat(DB[t]);
 function stats(){
@@ -329,6 +370,7 @@ function stats(){
         mine=DB.clinical.length+DB.preclinical.length,
         left=SEED.queue.filter(r=>(DB.queueStatus[r.Rank]||r.Status)!=='Done').length;
   $('#headStats').innerHTML=`${n} clinical &middot; ${m} preclinical &middot; ${mine} added by you &middot; ${left} queue items open`;
+  renderSummary();
 }
 
 // ----------------------------------------------------------------- queue
@@ -680,6 +722,310 @@ ${sel.slice(0,12000)}`}]})});
   }catch(e){$('#aiOut').textContent='Request failed: '+e.message+
     ' (the API may be blocking browser requests from this origin)';}
 };
+
+// ----------------------------------------------------- bundle ingestion
+// Mirrors scripts/ingest_and_rebuild.py, which does the same to the workbook. Keep the two in step.
+const VERIFICATIONS=['Verified_Registry','Extracted_OpenAccess','Verified_From_Review','Needs_PDF_Verification','User_Entered'];
+const COLS={
+ clinical:['Row','Trial','Nct','Drug','Comparator','Generation','Line','Setting','Phase','Randomised','Masking','Assessor',
+   'N Total','N Exp','N Ctrl','Orr Exp','Orr Ctrl','Pfs Exp','Pfs Ctrl','Hr Pfs','Hr Lo','Hr Hi','Log Hr','Se Log Hr',
+   'Ic Orr Exp','Ic Orr Ctrl','Ic Pfs Exp','Ic Pfs Ctrl','Os Exp','Os Ctrl','Hr Os','Hr Os Lo','Hr Os Hi','Year Readout',
+   'Year First Report','Pmid','Doi','Source','Verification','Quote','Review Value','Conflict','Ci Width','Year Efficacy'],
+ preclinical:['Row','Paper','First Author','Year','Pmid','Pmc','Drug','Drug Generation','Assay','Model','Target','Ic50 Nm',
+   'Fold Vs Wt','Comparator Drug','Comparator Ic50 Nm','Tgi Pct','In Vivo Model','Kp Uu','Trk Selectivity','Randomisation',
+   'Blinding','N Per Group','Sample Size Calc','Replicates','Rigor Score','Verification','Quote']};
+// INN, generation when settled, and the names a paper may use instead (development codes).
+const DRUGS=[
+ ['Crizotinib','1G',/crizotinib|pf-?02341066/i],['Ceritinib','2G',/ceritinib|ldk-?378/i],
+ ['Alectinib','2G',/alectinib|ch-?5424802|ro-?5424802/i],['Brigatinib','2G',/brigatinib|ap-?26113/i],
+ ['Ensartinib','2G',/ensartinib|x-?396/i],['Iruplinalkib','2G',/iruplinalkib|wx-?0593/i],
+ ['Envonalkib','2G',/envonalkib|tq-?b3139/i],['Deulorlatinib','3G',/deulorlatinib|tgrx-?326/i],
+ ['Lorlatinib','3G',/(?<!deu)lorlatinib|pf-?06463922/i],['Neladalkib','4G',/neladalkib|nvl-?655/i],
+ ['Zotizalkib','4G',/zotizalkib|tpx-?0131/i],['Entrectinib','Multi',/entrectinib|rxdx-?101/i],
+ ['Repotrectinib','Multi',/repotrectinib|tpx-?0005/i],['Conteltinib','',/conteltinib|ct-?707/i],
+ ['Dirozalkib','',/dirozalkib/i],['Ficonalkib','',/ficonalkib/i],['Gilteritinib','',/gilteritinib|asp-?2215/i]];
+const KEY_ALIAS={pc_drug:'drug',pc_gen:'drug_generation',pc_target:'target',pc_assay:'assay',pc_ic50:'ic50_nm',
+  pc_fold:'fold_vs_wt',pc_tgi:'tgi_pct',pc_n:'n_per_group',pc_rand:'randomisation',pc_blind:'blinding',pc_year:'year',
+  fold_shift:'fold_vs_wt',fold:'fold_vs_wt',ic50:'ic50_nm',tgi:'tgi_pct',source_quote:'quote',quotation:'quote',
+  nct_number:'nct',queue:'queue_item',type:'row_type',table:'row_type'};
+const NUMERIC=['N Total','N Exp','N Ctrl','Orr Exp','Orr Ctrl','Hr Pfs','Hr Lo','Hr Hi','Ic Orr Exp','Ic Orr Ctrl',
+  'Hr Os','Hr Os Lo','Hr Os Hi','Ci Width','Year Readout','Year First Report','Year Efficacy','Year','Ic50 Nm',
+  'Fold Vs Wt','Comparator Ic50 Nm','Tgi Pct'];
+// stored as numbers when they are plain numbers, as in the seeded rows ("NR" stays text)
+const NUMBER_LIKE=['Pfs Exp','Pfs Ctrl','Os Exp','Os Ctrl','Ic Pfs Exp','Ic Pfs Ctrl','Kp Uu','N Per Group','Rigor Score'];
+const PERCENT=['Orr Exp','Orr Ctrl','Ic Orr Exp','Ic Orr Ctrl'];
+const YEARS=['Year Readout','Year First Report','Year Efficacy','Year'];
+const RESULTS={clinical:['N Total','Orr Exp','Pfs Exp','Hr Pfs','Ic Orr Exp','Os Exp','Hr Os','Ic Pfs Exp'],
+  preclinical:['Ic50 Nm','Fold Vs Wt','Tgi Pct','Kp Uu']};
+// Same rule as num() in analyze_temporal_trends.py: "~4.2", ">1000" and "1,200" count; "9.7 (8.1-11)" does not.
+function num(v){
+  if(v==null)return null;
+  const s=String(v).trim().replace(/^[~<>]+/,'').replace(/,/g,'');
+  if(s===''||!isFinite(Number(s)))return null;
+  return Number(s);
+}
+function canonDrug(name){
+  if(!name)return '';
+  const t=String(name).trim(), d=DRUGS.find(x=>x[2].test(t));
+  if(d)return d[0];
+  const m=t.match(/^[^(]+\(([^)]+)\)$/);                        // "CODE (inn)" for an INN not listed
+  if(m&&/^[A-Za-z]+$/.test(m[1].trim())){const i=m[1].trim();return i[0].toUpperCase()+i.slice(1);}
+  return t[0].toUpperCase()+t.slice(1);
+}
+// The generation label the table already uses for this drug, so imports group with the seeded rows.
+function genFor(t,drug){
+  const col=t==='clinical'?'Generation':'Drug Generation', n={};
+  all(t).forEach(r=>{if(canonDrug(r.Drug)===drug&&r[col])n[r[col]]=(n[r[col]]||0)+1;});
+  const best=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];
+  if(best)return best;
+  const d=DRUGS.find(x=>x[0]===drug), g=d?d[1]:'';
+  return g==='Multi'?(t==='clinical'?'Multi-target (ALK/ROS1/TRK)':'Multi-target'):g;
+}
+const isWT=s=>/^\s*(wt|wild[- ]?type)\b/i.test(String(s||''))||/\bwild[- ]?type\b|\(wt\)/i.test(String(s||''));
+const paperId=r=>String(r.Pmid||'').trim()||String(r.Paper||'').trim().toLowerCase()||
+  (r['First Author']?String(r['First Author']).toLowerCase()+' '+(r.Year||''):'');
+const normTxt=v=>String(v==null?'':v).trim().toLowerCase().replace(/\s+/g,' ');
+// A new row duplicates an existing one when both describe the same study, drug and endpoint
+// (identity) and every result value the new row gives equals the existing row's value. A re-entry
+// that leaves a field blank is still a duplicate; one that adds or changes a value is not.
+const VALUE_COLS={clinical:['Orr Exp','Orr Ctrl','Pfs Exp','Pfs Ctrl','Hr Pfs','Hr Lo','Hr Hi','Ic Orr Exp','Ic Orr Ctrl',
+    'Ic Pfs Exp','Os Exp','Os Ctrl','Hr Os','N Total'],
+  preclinical:['Ic50 Nm','Fold Vs Wt','Tgi Pct','Comparator Ic50 Nm','Kp Uu']};
+const normVal=v=>{const n=num(v);return n!=null?String(n):normTxt(v);};
+function identity(t,r){
+  const parts=t==='clinical'?[r.Nct||'',r.Trial,canonDrug(r.Drug),r.Line,r['Year Readout']]
+    :[paperId(r),canonDrug(r.Drug),r.Assay,r.Model,r.Target,r['Comparator Drug']];
+  return t+'|'+parts.map(normVal).join('|');
+}
+function makeDupIndex(){
+  const ix=new Map();
+  const add=(t,r)=>{const k=identity(t,r);if(!ix.has(k))ix.set(k,[]);ix.get(k).push(r);};
+  ['clinical','preclinical'].forEach(t=>all(t).forEach(r=>add(t,r)));
+  return {add,has:(t,r)=>(ix.get(identity(t,r))||[]).some(o=>
+    VALUE_COLS[t].every(c=>r[c]==null||r[c]===''||normVal(r[c])===normVal(o[c])))};
+}
+function parseBundle(text){
+  text=text.replace(/^\uFEFF/,'').trim();
+  let d;
+  try{d=JSON.parse(text);}
+  catch(e){                                                     // JSON Lines, one record per line
+    d=text.split(/\r?\n/).filter(l=>l.trim()).map((l,i)=>{
+      try{return JSON.parse(l);}catch(_){throw new Error('line '+(i+1)+' is not JSON');}});
+  }
+  if(Array.isArray(d))return d;
+  if(d&&typeof d==='object'){
+    if(Array.isArray(d.records))return d.records;
+    const out=[];
+    ['clinical','preclinical'].forEach(t=>(d[t]||[]).forEach(r=>out.push(Object.assign({row_type:t},r))));
+    if(out.length)return out;
+    return [d];
+  }
+  throw new Error('no records found');
+}
+function resolveQueue(v){
+  if(v==null||String(v).trim()==='')return null;
+  const s=String(v).trim(), m=s.match(/^#?(\d+)\b/);
+  if(m&&SEED.queue.some(r=>String(r.Rank)===m[1]))return m[1];
+  const l=s.toLowerCase().replace(/^#\d+\s*/,'');
+  const hit=SEED.queue.find(r=>String(r.Item).toLowerCase()===l)||
+    (l.length>=8?SEED.queue.find(r=>{const it=String(r.Item).toLowerCase();return it.includes(l)||l.includes(it);}):null);
+  return hit?String(hit.Rank):null;
+}
+// One raw bundle record -> {t,row,errors,warnings,queue}
+function normaliseRecord(raw,batch){
+  const errors=[],warnings=[],flat={};
+  Object.keys(raw||{}).forEach(k=>{
+    let key=String(k).trim().toLowerCase().replace(/[\s-]+/g,'_');
+    key=KEY_ALIAS[key]||key;
+    const v=raw[k];
+    if(v==null||String(v).trim()==='')return;
+    flat[key]=typeof v==='string'?v.trim():v;
+  });
+  let t=String(flat.row_type||'').toLowerCase();
+  t=t.startsWith('pre')?'preclinical':t.startsWith('clin')?'clinical':'';
+  if(!t)t=(flat.trial||flat.nct||flat.hr_pfs||flat.orr_exp||flat.pfs_exp)?'clinical'
+    :(flat.ic50_nm||flat.target||flat.assay||flat.tgi_pct)?'preclinical':'';
+  if(!t)return {t:null,errors:['cannot tell whether it is a clinical or preclinical record (set row_type)'],warnings};
+  if(t==='preclinical'&&flat.generation&&!flat.drug_generation)flat.drug_generation=flat.generation;
+  if(flat.pc_id){                                               // older extractor builds: one PMID-or-DOI box
+    const id=String(flat.pc_id), pm=id.match(/^(?:pmid:?\s*)?(\d{6,9})$/i);
+    if(pm)flat.pmid=flat.pmid||pm[1]; else if(!flat.paper)flat.paper='DOI '+id.replace(/^doi:?\s*/i,'');
+  }
+  const row={}, cols=COLS[t], skip=['row_type','queue_item','quote','verification','extracted_at','pc_id','generation','row'];
+  if(t==='clinical'&&flat.generation)row.Generation=flat.generation;
+  const unknown=[];
+  Object.keys(flat).forEach(k=>{
+    if(skip.includes(k))return;
+    const h=TITLE(k);
+    if(cols.includes(h))row[h]=flat[k]; else unknown.push(k);
+  });
+  if(unknown.length)warnings.push('ignored unknown field(s): '+unknown.join(', '));
+  const quote=String(flat.quote||'').trim();
+  if(!quote)errors.push('no verbatim quote: provenance is required');
+  if(!row.Drug)errors.push('no drug');
+  else{
+    const c=canonDrug(row.Drug);
+    if(c!==row.Drug){
+      // keep what the INN alone loses (a dose, a schedule), not a mere development code
+      const d=DRUGS.find(x=>x[0]===c), rest=String(row.Drug).replace(new RegExp(c,'ig'),'')
+        .replace(d?new RegExp(d[2].source,'ig'):/$^/,'').replace(/[()\s,;/-]+/g,'');
+      if(t==='clinical'&&rest)row.Source=(row.Source?row.Source+'; ':'')+'drug as entered: '+row.Drug;
+      row.Drug=c;
+    }
+    const gcol=t==='clinical'?'Generation':'Drug Generation';
+    if(!row[gcol]||/^multi$/i.test(row[gcol]))row[gcol]=genFor(t,c)||row[gcol]||'';
+    if(!row[gcol])delete row[gcol];
+  }
+  if(t==='clinical'&&!row.Trial&&!row.Nct)errors.push('no trial name or NCT number');
+  if(row.Nct){row.Nct=String(row.Nct).toUpperCase().replace(/\s+/g,'');
+    if(!/^NCT\d{8}$/.test(row.Nct))errors.push('NCT number "'+row.Nct+'" is not NCT + 8 digits');}
+  NUMERIC.forEach(h=>{
+    if(row[h]==null)return;
+    const n=num(row[h]);
+    if(n==null){if(!/^(nr|ne|not reached)$/i.test(String(row[h])))errors.push(h+' "'+row[h]+'" is not a number');return;}
+    if(/^-?\d+(\.\d+)?$/.test(String(row[h]).trim()))row[h]=n;   // plain numbers stored as numbers, qualifiers kept
+    if(PERCENT.includes(h)&&(n<0||n>100))errors.push(h+' '+n+' is outside 0-100%');
+    if(YEARS.includes(h)&&(n<1990||n>2035))errors.push(h+' '+n+' is not a plausible year');
+    if(h==='Ci Width'&&(n<=0||n>=100))errors.push('Ci Width must be between 0 and 100');
+    if(/^(Hr|Ic50|Comparator Ic50|Fold)/.test(h)&&n<=0)errors.push(h+' must be above 0');
+  });
+  NUMBER_LIKE.forEach(h=>{if(row[h]!=null&&/^-?\d+(\.\d+)?$/.test(String(row[h]).trim()))row[h]=Number(row[h]);});
+  if(!RESULTS[t].some(h=>row[h]!=null&&row[h]!==''))errors.push('no result value (e.g. '+RESULTS[t].slice(0,3).join(', ')+')');
+  // derived fields
+  if(t==='clinical'){
+    const hr=num(row['Hr Pfs']),lo=num(row['Hr Lo']),hi=num(row['Hr Hi']),w=num(row['Ci Width'])||95;
+    if(hr!=null&&lo!=null&&hi!=null&&!(lo<=hr&&hr<=hi))errors.push(`HR ${hr} is not inside its CI ${lo}-${hi}`);
+    if(hr>0)row['Log Hr']=+Math.log(hr).toFixed(4);
+    if(lo>0&&hi>0&&w>0&&w<100)row['Se Log Hr']=+((Math.log(hi)-Math.log(lo))/(2*(w===95?1.96:zFor(w)))).toFixed(4);
+  } else if(row['Fold Vs Wt']==null&&!isWT(row.Target)&&num(row['Ic50 Nm'])>0){
+    const pid=paperId(row), pool=batch.concat(all('preclinical'));
+    const wt=pool.find(r=>isWT(r.Target)&&canonDrug(r.Drug)===row.Drug&&num(r['Ic50 Nm'])>0&&
+      paperId(r)&&paperId(r)===pid&&(!row.Assay||!r.Assay||normTxt(r.Assay)===normTxt(row.Assay)));
+    if(wt){row['Fold Vs Wt']=+(num(row['Ic50 Nm'])/num(wt['Ic50 Nm'])).toFixed(1);
+      warnings.push(`fold-shift ${row['Fold Vs Wt']} computed against the wild-type IC50 ${wt['Ic50 Nm']} nM from the same paper`);}
+  }
+  let ver=String(flat.verification||'User_Entered').trim();
+  if(!VERIFICATIONS.includes(ver)){warnings.push('unknown verification "'+ver+'", recorded as User_Entered');ver='User_Entered';}
+  row.Verification=ver;
+  row.Quote=quote;
+  let queue=null;
+  if(flat.queue_item!=null){
+    queue=resolveQueue(flat.queue_item);
+    if(queue)row['Queue Item']=queue; else warnings.push('queue item "'+flat.queue_item+'" matched nothing in the queue');
+  }
+  return {t,row,errors,warnings,queue};
+}
+async function importBundleFiles(files){
+  const report=[], seen=makeDupIndex();
+  const added={clinical:0,preclinical:0}, doneQ=new Set(); let dup=0, bad=0;
+  for(const f of files){
+    let recs;
+    try{recs=parseBundle(await f.text());}
+    catch(e){report.push(`<span class="bad">${esc(f.name)}: not a bundle (${esc(e.message)})</span>`);continue;}
+    const batch=[];
+    recs.forEach((raw,i)=>{
+      const lbl=`${esc(f.name)} record ${i+1}`, r=normaliseRecord(raw,batch);
+      if(r.errors.length){bad++;report.push(`<span class="bad">${lbl} rejected: ${esc(r.errors.join('; '))}</span>`);return;}
+      if(seen.has(r.t,r.row)){dup++;report.push(`${lbl}: already in the database, skipped`);if(r.queue)doneQ.add(r.queue);return;}
+      seen.add(r.t,r.row); batch.push(r.row);
+      r.row.Row='user-'+(Date.now()%1e7)+'-'+i;
+      DB[r.t].push(r.row); added[r.t]++;
+      if(r.queue)doneQ.add(r.queue);
+      r.warnings.forEach(w=>report.push(`${lbl}: ${esc(w)}`));
+    });
+  }
+  doneQ.forEach(k=>{DB.queueStatus[k]='Done';});
+  save(); renderDB(); renderQueue(); stats();
+  const head=`<span class="ok"><strong>Imported ${added.clinical} clinical and ${added.preclinical} preclinical row(s).</strong></span>`+
+    ` ${dup} duplicate(s) skipped, ${bad} rejected.`+
+    (doneQ.size?` Queue item(s) marked Done: ${[...doneQ].map(k=>'#'+esc(k)).join(', ')}.`:'')+
+    (added.clinical+added.preclinical?' Export the workbook from tab 4 to keep them.':'');
+  $$('[data-bundle-report]').forEach(el=>el.innerHTML=head+(report.length?'\n'+report.join('\n'):''));
+  if(added.clinical+added.preclinical){
+    $('#dbTable').value=added.clinical?'clinical':'preclinical'; renderDB();
+  }
+  toast(`Imported ${added.clinical+added.preclinical} row(s)`);
+}
+$$('[data-bundle-drop]').forEach(z=>{
+  const inp=z.querySelector('input');
+  z.onclick=e=>{if(e.target!==inp)inp.click();};
+  z.ondragover=e=>{e.preventDefault();z.classList.add('over');};
+  z.ondragleave=()=>z.classList.remove('over');
+  z.ondrop=e=>{e.preventDefault();z.classList.remove('over');if(e.dataTransfer.files.length)importBundleFiles([...e.dataTransfer.files]);};
+  inp.onchange=()=>{if(inp.files.length)importBundleFiles([...inp.files]);inp.value='';};
+});
+
+// --------------------------------------------------------- live summary
+const median=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;};
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const fmt=(v,d=1)=>v==null||!isFinite(v)?'&ndash;':Number(v).toFixed(d);
+const SUBGROUP=/intracranial|cns subgroup|cns-only|\(cns|brain met/i;
+function renderSummary(){
+  const el=$('#summary'); if(!el)return;
+  const C=all('clinical').map(r=>{
+    const hr=num(r['Hr Pfs']),lo=num(r['Hr Lo']),hi=num(r['Hr Hi']);
+    return {r,year:num(r['Year Efficacy'])||num(r['Year Readout']),gen:String(r.Generation||'').trim(),
+      loghr:num(r['Log Hr'])!=null?num(r['Log Hr']):(hr>0?Math.log(hr):null),
+      adj:String(r.Line||'').trim()==='Adjuvant',sub:SUBGROUP.test(String(r.Trial||'')),
+      key:r.Nct||String(r.Trial||'').split('(')[0].trim()};});
+  const adv=C.filter(c=>!c.adj);
+  const perTrial=rows=>{const b={};rows.filter(c=>!c.sub).forEach(c=>{const o=b[c.key];if(!o||(c.year||0)>(o.year||0))b[c.key]=c;});return Object.values(b);};
+  const hrRows=perTrial(adv.filter(c=>c.loghr!=null&&c.year));
+  const P=all('preclinical').map(r=>({r,drug:canonDrug(r.Drug),gen:String(r['Drug Generation']||'').trim()||'(none)',
+    year:num(r.Year),ic50:num(r['Ic50 Nm']),fold:num(r['Fold Vs Wt']),target:String(r.Target||'')}));
+  // counts
+  const counts=`<div><h3 style="margin:0 0 6px;font-size:13px">Counts</h3><table><tbody>
+    <tr><td>Clinical rows</td><td class="big">${C.length}</td></tr>
+    <tr><td>Unique registrations (NCT)</td><td>${new Set(C.map(c=>c.r.Nct).filter(Boolean)).size}</td></tr>
+    <tr><td>Randomised rows</td><td>${C.filter(c=>String(c.r.Randomised).trim()==='Yes').length}</td></tr>
+    <tr><td>Rows with a log HR (advanced disease)</td><td>${adv.filter(c=>c.loghr!=null).length}</td></tr>
+    <tr><td>Preclinical comparisons</td><td class="big">${P.length}</td></tr>
+    <tr><td>Papers / drugs</td><td>${new Set(P.map(p=>paperId(p.r)).filter(Boolean)).size} / ${new Set(P.map(p=>p.drug).filter(d=>d&&d!=='(see paper)')).size}</td></tr>
+    <tr><td>With IC50 / with fold-shift</td><td>${P.filter(p=>p.ic50!=null).length} / ${P.filter(p=>p.fold!=null).length}</td></tr>
+    <tr><td>Added by you</td><td>${DB.clinical.length+DB.preclinical.length}</td></tr></tbody></table></div>`;
+  // generational averages
+  const gens=[...new Set(adv.map(c=>c.gen).filter(Boolean))].sort();
+  const genRows=gens.map(g=>{
+    const h=hrRows.filter(c=>c.gen===g).map(c=>c.loghr);
+    const pfs=perTrial(adv.filter(c=>c.gen===g&&num(c.r['Pfs Exp'])!=null)).map(c=>num(c.r['Pfs Exp']));
+    const orr=perTrial(adv.filter(c=>c.gen===g&&num(c.r['Orr Exp'])!=null)).map(c=>num(c.r['Orr Exp']));
+    return `<tr><td>${esc(g)}</td><td>${h.length}</td><td>${h.length?fmt(Math.exp(mean(h)),3):'&ndash;'}</td>
+      <td>${fmt(mean(pfs))} <span class="kv">(${pfs.length})</span></td><td>${fmt(mean(orr))} <span class="kv">(${orr.length})</span></td></tr>`;}).join('');
+  const genTbl=`<div><h3 style="margin:0 0 6px;font-size:13px">Clinical averages by generation</h3>
+    <table><thead><tr><th>Gen</th><th>k (HR)</th><th>Mean HR</th><th>Mean PFS exp, mo</th><th>Mean ORR exp, %</th></tr></thead>
+    <tbody>${genRows}</tbody></table>
+    <p class="kv">One row per registration (latest overall-population readout). Mean HR = exp(mean log HR). (n) = registrations.</p></div>`;
+  const pgens=[...new Set(P.map(p=>p.gen))].sort();
+  const pRows=pgens.filter(g=>P.some(p=>p.gen===g&&(p.ic50!=null||p.fold!=null))).map(g=>{
+    const ps=P.filter(p=>p.gen===g&&p.ic50!=null);
+    const wt=ps.filter(p=>isWT(p.target)).map(p=>p.ic50), gr=ps.filter(p=>/^G1202R$/i.test(p.target.trim())).map(p=>p.ic50);
+    const fo=P.filter(p=>p.gen===g&&p.fold!=null).map(p=>p.fold);
+    return `<tr><td>${esc(g)}</td><td>${ps.length}</td><td>${fmt(median(wt),2)} <span class="kv">(${wt.length})</span></td>
+      <td>${fmt(median(gr),2)} <span class="kv">(${gr.length})</span></td><td>${fmt(median(fo))}</td></tr>`;}).join('');
+  const preTbl=`<div><h3 style="margin:0 0 6px;font-size:13px">Preclinical potency by generation</h3>
+    <table><thead><tr><th>Gen</th><th>IC50s</th><th>Median WT IC50, nM</th><th>Median G1202R IC50, nM</th><th>Median fold</th></tr></thead>
+    <tbody>${pRows}</tbody></table></div>`;
+  // lag statistics: Capability_Pairs (as in section F), then first preclinical -> first clinical year per drug
+  const cp=(SEED.ref&&SEED.ref.Capability_Pairs)||[], hdr=cp[0]||[];
+  const ix=n=>hdr.indexOf(n);
+  const lags=cp.slice(1).map(r=>{const a=num(r[ix('Preclinical Year')]),b=num(r[ix('Clinical Readout Year')]);
+    return a!=null&&b!=null?b-a:null;}).filter(v=>v!=null);
+  const firstYear=(rows,key)=>{const o={};rows.forEach(x=>{if(x.year&&x[key]&&(!o[x[key]]||x.year<o[x[key]]))o[x[key]]=x.year;});return o;};
+  const fp=firstYear(P.filter(p=>p.drug&&p.drug!=='(see paper)'),'drug');
+  const fc=firstYear(C.map(c=>({year:c.year,drug:canonDrug(c.r.Drug)})),'drug');
+  const dl=Object.keys(fp).filter(d=>fc[d]!=null).sort().map(d=>({d,p:fp[d],c:fc[d],lag:fc[d]-fp[d]}));
+  const lagTbl=`<div><h3 style="margin:0 0 6px;font-size:13px">Translational lag</h3>
+    <table><tbody>
+    <tr><td>Capability pairs (section F)</td><td>k = ${lags.length}</td></tr>
+    <tr><td>Median / mean lag, years</td><td class="big">${fmt(median(lags))} / ${fmt(mean(lags),2)}</td></tr>
+    <tr><td>Range</td><td>${lags.length?Math.min(...lags)+' to '+Math.max(...lags):'&ndash;'}</td></tr>
+    <tr><td>Per drug: median years from first preclinical to first clinical report</td><td>${fmt(median(dl.map(x=>x.lag)))} (k = ${dl.length})</td></tr>
+    </tbody></table>
+    <table style="margin-top:8px"><thead><tr><th>Drug</th><th>First preclinical</th><th>First clinical</th><th>Lag</th></tr></thead>
+    <tbody>${dl.map(x=>`<tr><td>${esc(x.d)}</td><td>${x.p}</td><td>${x.c}</td><td>${x.lag}</td></tr>`).join('')}</tbody></table>
+    <p class="kv">${cp.length?'':'Capability pairs are still loading, or docs/data/reference_tabs.json is missing. '}Per-drug years come from the rows in this database only, so a drug whose discovery paper is not in it looks faster than it was.</p></div>`;
+  el.innerHTML=counts+genTbl+preTbl+lagTbl;
+}
 
 // ------------------------------------------------------------------ nav
 $$('nav button').forEach(b=>b.onclick=()=>{

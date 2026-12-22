@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ALK Evidence PDF Extractor</title>
+<style>
+  :root {
+    --bg: #f6f8fb; --card: #ffffff; --border: #d8e0ea; --text: #1b2738;
+    --muted: #5a6b82; --primary: #164e87; --primary-light: #e8f1fb;
+    --accent: #0f766e; --warn: #b45309; --danger: #b91c1c;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.45; }
+  header { background: #1f3864; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  header h1 { font-size: 1.1rem; margin: 0; }
+  header .sub { font-size: 0.82rem; color: #cdd9ee; display: block; }
+  header a.navlink { color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.35); padding: 7px 13px; border-radius: 5px; text-decoration: none; font-size: 0.86rem; font-weight: 600; }
+  header a.navlink:hover { background: rgba(255,255,255,.22); }
+  main { max-width: 1180px; margin: 20px auto; padding: 0 18px 48px; }
+  .banner { background: #fff8e6; border: 1px solid #f0d89a; padding: 10px 14px; border-radius: 6px; font-size: 0.86rem; margin-bottom: 16px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 18px; margin-bottom: 18px; }
+  .dropzone { border: 2px dashed #7b9ec4; border-radius: 8px; padding: 28px; text-align: center; background: #f0f6fc; cursor: pointer; }
+  .dropzone:hover, .dropzone.dragover { background: #e1eefb; border-color: var(--primary); }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  input, select, textarea { width: 100%; padding: 7px 9px; border: 1px solid var(--border); border-radius: 5px; font-size: 0.88rem; color: var(--text); background: #fff; }
+  textarea { min-height: 82px; font-family: inherit; }
+  .btn { background: var(--primary); color: #fff; border: none; padding: 9px 15px; border-radius: 5px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+  .btn:hover { background: #0f3a66; }
+  .btn-teal { background: var(--accent); }
+  .btn-teal:hover { background: #0b5c56; }
+  .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+  .btn-outline:hover { background: var(--primary-light); }
+  .btn-danger { background: #fff; color: var(--danger); border: 1px solid #fecaca; }
+  .btn-danger:hover { background: #fef2f2; }
+  .sentence-hit { padding: 8px 10px; border: 1px solid var(--border); border-radius: 5px; margin-bottom: 6px; font-size: 0.84rem; background: #fafcff; cursor: pointer; }
+  .sentence-hit:hover { border-color: var(--primary); background: #eef5fc; }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .msg { font-size: 0.85rem; color: var(--warn); }
+  pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 6px; font-size: 0.8rem; overflow-x: auto; max-height: 260px; margin-top: 6px; }
+  @media (max-width: 820px) { .grid-3 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>ALK Evidence PDF Extractor &amp; Provenance Bundler</h1>
+    <span class="sub">PDF.js in your browser &rarr; .json / .txt bundle for the curation app</span>
+  </div>
+  <a class="navlink" href="./index.html">&larr; Back to Curation App</a>
+</header>
+
+<main>
+  <div class="banner">
+    <strong>Your PDFs stay on this computer.</strong> They are read in your browser. Every value needs its verbatim source sentence
+    before it goes into the bundle. Auto-filled fields are suggestions; check each one against the paper. When you are done, download the
+    bundle and drop it onto <em>2. PDF extractor</em> or <em>3. Database</em> in the curation app, or put it in the project's
+    <code>incoming/</code> folder and run <code>scripts/ingest_and_rebuild.py</code>.
+  </div>
+
+  <div class="card">
+    <div id="dropzone" class="dropzone">
+      <strong>Drop a study PDF or .txt file here, or click to choose one</strong><br />
+      <span style="font-size:0.85rem; color:#5a6b82;">Finds clinical readouts or preclinical IC50 / xenograft TGI values, with the sentences they come from</span>
+      <input type="file" id="fileInput" accept=".pdf,.txt" style="display:none;" />
+    </div>
+    <div id="statusLine" style="margin-top:10px; font-size:0.85rem; color:#5a6b82;">No file loaded yet.</div>
+  </div>
+
+  <div class="card" id="hitsCard" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+      <strong>Candidate sentences (click one to add it to the source quotation)</strong>
+      <input type="text" id="filterHits" placeholder="Filter sentences (PFS, HR, G1202R, IC50)..." style="max-width:320px;" />
+    </div>
+    <div id="hitsList" style="max-height:220px; overflow-y:auto;"></div>
+  </div>
+
+  <div class="card">
+    <div class="grid-3" style="margin-bottom:14px;">
+      <div>
+        <label>Row type</label>
+        <select id="row_type">
+          <option value="clinical">Clinical trial readout</option>
+          <option value="preclinical">Preclinical potency / xenograft</option>
+        </select>
+      </div>
+      <div>
+        <label>Verification status</label>
+        <select id="verification">
+          <option value="User_Entered">User_Entered</option>
+          <option value="Extracted_OpenAccess">Extracted_OpenAccess</option>
+          <option value="Verified_Registry">Verified_Registry</option>
+          <option value="Needs_PDF_Verification">Needs_PDF_Verification</option>
+        </select>
+      </div>
+      <div>
+        <label>Queue item this answers (rank number or item text, optional)</label>
+        <input type="text" id="queue_item" placeholder="e.g. 1, or Iruplinalkib phase 1 (NCT03389815)" />
+      </div>
+    </div>
+
+    <!-- CLINICAL FIELDS: ids are the workbook column names in snake case -->
+    <div id="clinicalFields">
+      <div class="grid-3">
+        <div><label>Trial name and data cut</label><input id="trial" /></div>
+        <div><label>NCT number</label><input id="nct" /></div>
+        <div><label>Drug</label><input id="drug" /></div>
+        <div><label>Comparator</label><input id="comparator" /></div>
+        <div><label>Generation (1G/2G/3G/4G/Multi)</label><input id="generation" /></div>
+        <div><label>Line (1L / 2L / >=3L / Mixed / Adjuvant)</label><input id="line" /></div>
+        <div><label>Setting</label><input id="setting" value="Advanced" /></div>
+        <div><label>Phase</label><input id="phase" /></div>
+        <div><label>Randomised (Yes/No)</label><input id="randomised" /></div>
+        <div><label>Masking</label><input id="masking" /></div>
+        <div><label>Assessor (BICR/IRC/Investigator)</label><input id="assessor" /></div>
+        <div><label>N total</label><input id="n_total" type="number" /></div>
+        <div><label>N experimental</label><input id="n_exp" type="number" /></div>
+        <div><label>N comparator</label><input id="n_ctrl" type="number" /></div>
+        <div><label>ORR experimental (%)</label><input id="orr_exp" type="number" step="any" /></div>
+        <div><label>ORR comparator (%)</label><input id="orr_ctrl" type="number" step="any" /></div>
+        <div><label>Median PFS experimental (mo)</label><input id="pfs_exp" /></div>
+        <div><label>Median PFS comparator (mo)</label><input id="pfs_ctrl" /></div>
+        <div><label>HR for PFS</label><input id="hr_pfs" type="number" step="any" /></div>
+        <div><label>HR lower CI</label><input id="hr_lo" type="number" step="any" /></div>
+        <div><label>HR upper CI</label><input id="hr_hi" type="number" step="any" /></div>
+        <div><label>CI width for HR in % (blank = 95)</label><input id="ci_width" value="95" /></div>
+        <div><label>Intracranial ORR exp (%)</label><input id="ic_orr_exp" type="number" step="any" /></div>
+        <div><label>Intracranial ORR ctrl (%)</label><input id="ic_orr_ctrl" type="number" step="any" /></div>
+        <div><label>Median OS exp (mo)</label><input id="os_exp" /></div>
+        <div><label>Median OS ctrl (mo)</label><input id="os_ctrl" /></div>
+        <div><label>HR for OS</label><input id="hr_os" type="number" step="any" /></div>
+        <div><label>Year of readout</label><input id="year_readout" type="number" /></div>
+        <div><label>Year PFS/response first published</label><input id="year_first_report" type="number" /></div>
+        <div><label>PMID</label><input id="pmid" /></div>
+        <div><label>DOI</label><input id="doi" /></div>
+        <div><label>Source description</label><input id="source" /></div>
+      </div>
+    </div>
+
+    <!-- PRECLINICAL FIELDS: ids prefixed pc_, exported under the workbook's column keys -->
+    <div id="preclinicalFields" style="display:none;">
+      <div class="grid-3">
+        <div><label>Paper title</label><input id="pc_paper" /></div>
+        <div><label>First author</label><input id="pc_first_author" /></div>
+        <div><label>Publication year</label><input id="pc_year" type="number" /></div>
+        <div><label>PMID</label><input id="pc_pmid" /></div>
+        <div><label>Compound / drug</label><input id="pc_drug" /></div>
+        <div><label>Generation (1G/2G/3G/4G/Multi)</label><input id="pc_drug_generation" /></div>
+        <div><label>Assay (Ba/F3, enzymatic, xenograft)</label><input id="pc_assay" /></div>
+        <div><label>Model / cell system</label><input id="pc_model" /></div>
+        <div><label>Target (WT, G1202R, L1196M&hellip;)</label><input id="pc_target" /></div>
+        <div><label>IC50 (nM)</label><input id="pc_ic50_nM" type="number" step="any" /></div>
+        <div><label>Fold vs WT (blank = computed from the WT row)</label><input id="pc_fold_vs_wt" type="number" step="any" /></div>
+        <div><label>Xenograft TGI (%)</label><input id="pc_tgi_pct" type="number" step="any" /></div>
+        <div><label>N per group</label><input id="pc_n_per_group" /></div>
+        <div><label>Randomisation</label><input id="pc_randomisation" /></div>
+        <div><label>Blinding</label><input id="pc_blinding" /></div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;">
+      <label>Source quotation (required: the verbatim sentence or sentences the values come from)</label>
+      <textarea id="quote" placeholder="Exact sentence(s) supporting the extracted numbers..."></textarea>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn" id="addRecordBtn" type="button">+ Add record to bundle</button>
+      <button class="btn btn-teal" id="downloadJsonBtn" type="button">Download bundle (.json)</button>
+      <button class="btn btn-outline" id="downloadTxtBtn" type="button">Download bundle (.txt)</button>
+      <button class="btn btn-danger" id="clearFormBtn" type="button">Clear form</button>
+      <button class="btn btn-danger" id="clearBundleBtn" type="button">Empty bundle</button>
+      <span id="bundleCount" style="font-size:0.85rem; font-weight:600; color:#164e87; margin-left:auto;">0 record(s) in bundle</span>
+    </div>
+    <div class="msg" id="formMsg"></div>
+
+    <div style="margin-top:14px;">
+      <label>Bundle preview (kept in this browser until you empty it)</label>
+      <pre id="bundlePreview">[]</pre>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+(function() {
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+  const $ = id => document.getElementById(id);
+  const BUNDLE_KEY = 'alk_extractor_bundle_v1';
+  let sentences = [];
+  let bundle = [];
+  try { bundle = JSON.parse(localStorage.getItem(BUNDLE_KEY) || '[]'); } catch (e) { bundle = []; }
+
+  const DRUG_MAP = [
+    { name: 'Crizotinib', gen: '1G', re: /crizotinib|pf-?02341066/gi },
+    { name: 'Ceritinib', gen: '2G', re: /ceritinib|ldk-?378/gi },
+    { name: 'Alectinib', gen: '2G', re: /alectinib|ch-?5424802/gi },
+    { name: 'Brigatinib', gen: '2G', re: /brigatinib|ap-?26113/gi },
+    { name: 'Ensartinib', gen: '2G', re: /ensartinib|x-?396/gi },
+    { name: 'Iruplinalkib', gen: '2G', re: /iruplinalkib|wx-?0593/gi },
+    { name: 'Envonalkib', gen: '2G', re: /envonalkib|tq-?b3139/gi },
+    { name: 'Lorlatinib', gen: '3G', re: /lorlatinib|pf-?06463922/gi },
+    { name: 'Neladalkib', gen: '4G', re: /neladalkib|nvl-?655/gi },
+    { name: 'Zotizalkib', gen: '4G', re: /zotizalkib|tpx-?0131/gi },
+    { name: 'Entrectinib', gen: 'Multi', re: /entrectinib|rxdx-?101/gi },
+    { name: 'Repotrectinib', gen: 'Multi', re: /repotrectinib|tpx-?0005/gi }
+  ];
+
+  const CLIN_KEYS = [
+    'trial','nct','drug','comparator','generation','line','setting','phase','randomised','masking','assessor',
+    'n_total','n_exp','n_ctrl','orr_exp','orr_ctrl','pfs_exp','pfs_ctrl','hr_pfs','hr_lo','hr_hi','ci_width',
+    'ic_orr_exp','ic_orr_ctrl','os_exp','os_ctrl','hr_os','year_readout','year_first_report','pmid','doi','source'
+  ];
+  // DOM id = 'pc_' + workbook key
+  const PC_KEYS = [
+    'paper','first_author','year','pmid','drug','drug_generation','assay','model','target',
+    'ic50_nM','fold_vs_wt','tgi_pct','n_per_group','randomisation','blinding'
+  ];
+
+  function setType(t) {
+    $('row_type').value = t;
+    $('clinicalFields').style.display = t === 'clinical' ? 'block' : 'none';
+    $('preclinicalFields').style.display = t === 'clinical' ? 'none' : 'block';
+  }
+  $('row_type').addEventListener('change', e => setType(e.target.value));
+
+  const dz = $('dropzone'), fi = $('fileInput');
+  dz.addEventListener('click', () => fi.click());
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault(); dz.classList.remove('dragover');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+  fi.addEventListener('change', e => { if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]); });
+
+  async function handleFile(file) {
+    const st = $('statusLine');
+    st.textContent = 'Reading ' + file.name + '...';
+    let text = '';
+    try {
+      if (file.name.toLowerCase().endsWith('.pdf')) {
+        if (!window.pdfjsLib) { st.textContent = 'PDF.js did not load (are you offline?). Drop a .txt file instead.'; return; }
+        const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const tc = await (await pdf.getPage(p)).getTextContent();
+          text += ' ' + tc.items.map(i => i.str).join(' ');
+        }
+        st.textContent = 'Loaded ' + file.name + ' (' + pdf.numPages + ' pages, ' + text.length.toLocaleString() + ' characters).';
+        if (text.trim().length < 200) st.textContent += ' Very little text was found: the PDF may be a scan and need OCR.';
+      } else {
+        text = await file.text();
+        st.textContent = 'Loaded ' + file.name + ' (' + text.length.toLocaleString() + ' characters).';
+      }
+      extractMetadata(text.replace(/\s+/g, ' ').trim(), file.name);
+    } catch (err) {
+      st.textContent = 'Could not read that file: ' + err.message;
+    }
+  }
+
+  function set(id, v) { if (v != null && v !== '') $(id).value = v; }
+
+  function extractMetadata(text, filename) {
+    sentences = text.match(/[^.!?]+[.!?]+/g) || [text];
+
+    // "nM" must be a whole word: a bare /nm/i matched "environment", "treatment" etc.
+    const preclinicalHints = /(ba\/f3|xenograft|\bic50\b|nmol\/l|\bnM\b|kinase assay|tumou?r growth inhibition)/i.test(text);
+    setType(preclinicalHints && !/NCT\d{8}/i.test(text) ? 'preclinical' : 'clinical');
+
+    // the drug named most often, not merely the first in the list (papers mention comparators)
+    let best = null, bestN = 0;
+    DRUG_MAP.forEach(d => { const n = (text.match(d.re) || []).length; if (n > bestN) { best = d; bestN = n; } });
+    if (best) {
+      set('drug', best.name); set('generation', best.gen);
+      set('pc_drug', best.name); set('pc_drug_generation', best.gen);
+    }
+
+    const nct = text.match(/NCT\d{8}/i);
+    if (nct) set('nct', nct[0].toUpperCase());
+    const doi = text.match(/10\.\d{4,9}\/[-._;()/:A-Z0-9]+/i);
+    if (doi) set('doi', doi[0].replace(/[.,;)]+$/, ''));
+    const pmid = text.match(/PMID[:\s]*(\d{7,8})/i);
+    if (pmid) { set('pmid', pmid[1]); set('pc_pmid', pmid[1]); }
+    // most frequent plausible year near the top of the paper is the best cheap guess
+    const yr = text.slice(0, 4000).match(/\b(200[7-9]|201\d|202[0-7])\b/);
+    if (yr) { set('year_readout', yr[1]); set('pc_year', yr[1]); }
+    set('source', filename.replace(/\.[^.]+$/, ''));
+
+    const ph = text.match(/phase\s+(III|II|I|1\/2|2\/3|[123])\b/i);
+    if (ph) set('phase', ({ I: '1', II: '2', III: '3' })[ph[1].toUpperCase()] || ph[1]);
+
+    if (/randomi[sz]ed/i.test(text)) set('randomised', 'Yes');
+    else if (/single[- ]arm/i.test(text)) set('randomised', 'No');
+    if (/open[- ]label/i.test(text)) set('masking', 'Open-label');
+    else if (/double[- ]blind/i.test(text)) set('masking', 'Double-blind');
+    if (/(blinded independent central review|\bBICR\b)/i.test(text)) set('assessor', 'BICR');
+    else if (/(independent review committee|\bIRC\b|\bIRR\b)/i.test(text)) set('assessor', 'IRC');
+
+    const hr = text.match(/(?:hazard ratio|\bHR\b)[^0-9]{0,25}(\d+\.\d+)[^0-9]{0,25}(?:95%\s*CI[:\s]*)?(\d+\.\d+)\s*(?:to|-|–|,)\s*(\d+\.\d+)/i);
+    if (hr) { set('hr_pfs', hr[1]); set('hr_lo', hr[2]); set('hr_hi', hr[3]); }
+    const orr = text.match(/(?:objective response rate|\bORR\b)[^0-9]{0,30}(\d{1,3}(?:\.\d+)?)\s*%/i);
+    if (orr) set('orr_exp', orr[1]);
+    const pfs = text.match(/median\s+(?:progression[- ]free survival|PFS)[^0-9]{0,30}(\d{1,2}(?:\.\d+)?)\s*months/i);
+    if (pfs) set('pfs_exp', pfs[1]);
+    const ic = text.match(/intracranial\s+(?:objective\s+)?response\s+rate[^0-9]{0,25}(\d{1,3}(?:\.\d+)?)\s*%/i);
+    if (ic) set('ic_orr_exp', ic[1]);
+    const mut = text.match(/\b(G1202R|L1196M|G1269A|I1171N|C1156Y|F1174L|wild[- ]type)\b/i);
+    if (mut) set('pc_target', /wild/i.test(mut[1]) ? 'WT' : mut[1].toUpperCase());
+    const ic50 = text.match(/IC50[^0-9]{0,20}(\d+(?:\.\d+)?)\s*(?:nM|nmol\/L)/i);
+    if (ic50) set('pc_ic50_nM', ic50[1]);
+
+    const keyHits = sentences.filter(s =>
+      /(hazard ratio|\bHR\b|progression[- ]free|\bPFS\b|objective response|\bORR\b|intracranial|overall survival|IC50|G1202R|L1196M|xenograft|\bTGI\b)/i.test(s));
+    renderHits(keyHits);
+    $('formMsg').textContent = 'Fields were guessed from the text. Check every value against the paper, and pick the sentence(s) they come from.';
+  }
+
+  function renderHits(list) {
+    $('hitsCard').style.display = 'block';
+    const box = $('hitsList');
+    box.innerHTML = '';
+    list.slice(0, 60).forEach(s => {
+      const div = document.createElement('div');
+      div.className = 'sentence-hit';
+      div.textContent = s.trim();
+      div.onclick = () => { const q = $('quote'); q.value = q.value ? q.value + ' | ' + s.trim() : s.trim(); };
+      box.appendChild(div);
+    });
+  }
+  $('filterHits').addEventListener('input', e => {
+    const term = e.target.value.toLowerCase();
+    renderHits(sentences.filter(s => s.toLowerCase().includes(term) && s.length > 20));
+  });
+
+  function refreshBundle() {
+    localStorage.setItem(BUNDLE_KEY, JSON.stringify(bundle));
+    $('bundleCount').textContent = bundle.length + ' record(s) in bundle';
+    $('bundlePreview').textContent = JSON.stringify(bundle, null, 2);
+  }
+
+  $('addRecordBtn').addEventListener('click', () => {
+    const quote = $('quote').value.trim();
+    if (!quote) { $('formMsg').textContent = 'A source quotation is required before a record can go into the bundle.'; return; }
+    const type = $('row_type').value;
+    const rec = { row_type: type, verification: $('verification').value, queue_item: $('queue_item').value.trim(), quote: quote };
+    if (type === 'clinical') CLIN_KEYS.forEach(k => { const v = $(k).value.trim(); if (v) rec[k] = v; });
+    else PC_KEYS.forEach(k => { const v = $('pc_' + k).value.trim(); if (v) rec[k] = v; });
+    if (!rec.drug) { $('formMsg').textContent = 'Name the drug before adding the record.'; return; }
+    rec.extracted_at = new Date().toISOString();
+    bundle.push(rec);
+    refreshBundle();
+    $('formMsg').textContent = 'Added. Clear the quotation and the changed values before entering the next record.';
+  });
+
+  $('clearFormBtn').addEventListener('click', () => {
+    CLIN_KEYS.forEach(k => { $(k).value = k === 'setting' ? 'Advanced' : (k === 'ci_width' ? '95' : ''); });
+    PC_KEYS.forEach(k => { $('pc_' + k).value = ''; });
+    $('queue_item').value = ''; $('quote').value = ''; $('formMsg').textContent = '';
+  });
+  $('clearBundleBtn').addEventListener('click', () => {
+    if (bundle.length && !confirm('Remove all ' + bundle.length + ' record(s) from the bundle? Download it first if you need it.')) return;
+    bundle = []; refreshBundle();
+  });
+
+  function downloadFile(content, filename, mime) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+    a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }
+  $('downloadJsonBtn').addEventListener('click', () => {
+    if (!bundle.length) { $('formMsg').textContent = 'Add at least one record first.'; return; }
+    downloadFile(JSON.stringify(bundle, null, 2), 'alk_extracted_bundle.json', 'application/json');
+  });
+  $('downloadTxtBtn').addEventListener('click', () => {
+    if (!bundle.length) { $('formMsg').textContent = 'Add at least one record first.'; return; }
+    downloadFile(JSON.stringify(bundle, null, 2), 'alk_extracted_bundle.txt', 'text/plain');
+  });
+
+  refreshBundle();
+})();
+</script>
+</body>
+</html>
